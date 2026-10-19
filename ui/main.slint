@@ -101,44 +101,113 @@ component WorkspaceDocument inherits Rectangle {
         if root.doc.kind == "workbook": Rectangle {
             width: parent.width; height: parent.height;
             background: #ffffff;
+            // Column letters and designations match a classic Origin worksheet.
             Rectangle {
-                width: parent.width; height: 24px; background: #e9ecf1;
-                for header[index] in ["", "A(X)", "B(Y)", "C(Y)"]: Rectangle {
-                    x: index == 0 ? 0px : 44px + (index - 1)*120px;
-                    width: index == 0 ? 44px : 120px; height: parent.height;
-                    background: #e6e9ef; border-width: 1px; border-color: #c0c6cb;
-                    Text {text: header; width: parent.width; height: parent.height; font-size: 12px; font-weight: 600; color: #344354; horizontal-alignment: center; vertical-alignment: center;}
+                width: parent.width;
+                height: 24px;
+                background: #e9ecf1;
+                for header[index] in ["", "A(X)", "B(Y)", "C(Y)", "D(Y)"]: Rectangle {
+                    x: index == 0 ? 0px : 44px + (index - 1) * 120px;
+                    width: index == 0 ? 44px : 120px;
+                    height: parent.height;
+                    background: #e6e9ef;
+                    border-width: 1px;
+                    border-color: #bbc5ce;
+                    Text {
+                        text: header;
+                        width: parent.width;
+                        height: parent.height;
+                        font-size: 12px;
+                        font-weight: 600;
+                        color: #344354;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
                 }
             }
             ScrollView {
-                x: 0px; y: 24px;
+                x: 0px;
+                y: 24px;
                 width: parent.width;
                 height: parent.height - 49px;
-                viewport-width: 405px;
+                viewport-width: 525px;
                 viewport-height: 100px + root.rows.length * 24px;
-                Rectangle {x: 0px; y: 0px; width: 405px; height: 100px; background: #fffde8;
+                // Label rows: a narrow header followed by blank metadata cells.
+                Rectangle {
+                    x: 0px;
+                    y: 0px;
+                    width: 525px;
+                    height: 100px;
+                    background: #fffdeb;
                     for title[index] in ["Long Name", "Units", "Comments", "F(x)="]: Rectangle {
-                        y: index * 25px; width: parent.width; height: 25px;
-                        border-width: 1px; border-color: #dedbc2;
-                        Text {x: 3px; width: 75px; height: parent.height; text: title; color: #4e4b40; font-size: 10px; vertical-alignment: center;}
+                        y: index * 25px;
+                        width: 525px;
+                        height: 25px;
+                        background: #fffdeb;
+                        Rectangle {
+                            width: 72px;
+                            height: parent.height;
+                            background: #fff6cf;
+                            border-width: 1px;
+                            border-color: #d9d3b2;
+                            Text {
+                                x: 3px; width: parent.width - 6px; height: parent.height;
+                                text: title;
+                                font-size: 10px;
+                                color: #5c5a4b;
+                                vertical-alignment: center;
+                            }
+                        }
+                        for col in 4: Rectangle {
+                            x: 72px + col*113px;
+                            width: 113px;
+                            height: parent.height;
+                            background: #fffdeb;
+                            border-width: 1px;
+                            border-color: #e3dec7;
+                        }
                     }
                 }
                 for row[index] in root.rows: Rectangle {
-                    x: 0px; y: 100px + index*24px;
-                    width: 405px; height: 24px; background: #ffffff;
+                    x: 0px;
+                    y: 100px + index * 24px;
+                    width: 525px;
+                    height: 24px;
+                    background: #ffffff;
                     Rectangle {
-                        width: 44px; height: parent.height; background: #e8ebee;
-                        border-width: 1px; border-color: #cbd0d4;
-                        Text {text: row.index; width: parent.width; height: parent.height; color: #404850; font-size: 11px; horizontal-alignment: center; vertical-alignment: center;}
+                        width: 44px;
+                        height: parent.height;
+                        background: #e9edf1;
+                        border-width: 1px;
+                        border-color: #c7d0d9;
+                        Text {
+                            width: parent.width;
+                            height: parent.height;
+                            text: row.index;
+                            color: #45515d;
+                            font-size: 11px;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
                     }
-                    for column in 3: Rectangle {
-                        x: 44px + column*120px; width: 120px; height: parent.height;
-                        border-width: 1px; border-color: #d6d9dd;
-                        TextInput {
-                            x: 4px; y: 2px; width: parent.width - 8px; height: parent.height - 4px;
+                    for column in 4: Rectangle {
+                        x: 44px + column * 120px;
+                        width: 120px;
+                        height: parent.height;
+                        background: #ffffff;
+                        border-width: 1px;
+                        border-color: #d5dbe1;
+                        clip: true;
+                        if column < 3: TextInput {
+                            x: 6px;
+                            y: 2px;
+                            width: parent.width - 12px;
+                            height: parent.height - 4px;
                             text: column == 0 ? row.x : (column == 1 ? row.y : row.z);
-                            font-size: 12px; color: #27313b;
-                            edited => {root.cell-edited(index,column,self.text);}
+                            font-size: 11px;
+                            color: #27313b;
+                            single-line: true;
+                            edited => { root.cell-edited(index, column, self.text); }
                         }
                     }
                 }
@@ -195,6 +264,8 @@ export component OpenCalcWindow inherits Window {
     in-out property <bool> show-explorer: true;
     in-out property <bool> show-manager: true;
     in-out property <bool> show-results: false;
+    in-out property <length> explorer-width: 245px;
+    in-out property <length> manager-width: 220px;
     in-out property <string> dialog-title: "";
     in-out property <int> active-menu: -1;
 
@@ -268,7 +339,7 @@ export component OpenCalcWindow inherits Window {
         x: 0px; y: 89px; width: parent.width; height: parent.height - 115px;
         background: #969696;
         if root.show-explorer: Rectangle {
-            x: 0px; width: 244px; height: parent.height;
+            x: 0px; width: root.explorer-width; height: parent.height;
             background: #f4f6f8; border-width: 1px; border-color: #9da7b2;
             Rectangle {height: 27px; width: parent.width; background: #d9e0e8;
                 Text {x: 7px; width: parent.width - 40px; height: parent.height; text: "Project Explorer"; z: 1; font-size: 12px; font-weight: 600; vertical-alignment: center;}
@@ -294,9 +365,9 @@ export component OpenCalcWindow inherits Window {
             }
         }
         Rectangle {
-            x: root.show-explorer ? 244px : 0px;
+            x: root.show-explorer ? root.explorer-width : 0px;
             y: 0px;
-            width: parent.width - (root.show-explorer ? 244px : 0px) - (root.show-manager ? 220px : 0px);
+            width: parent.width - (root.show-explorer ? root.explorer-width : 0px) - (root.show-manager ? root.manager-width : 0px);
             height: parent.height - (root.show-results ? 125px : 0px);
             background: #9c9c9c; clip: true;
             for doc in root.documents: WorkspaceDocument {
@@ -312,7 +383,7 @@ export component OpenCalcWindow inherits Window {
             }
         }
         if root.show-manager: Rectangle {
-            x: parent.width - 220px; width: 220px; height: parent.height;
+            x: parent.width - root.manager-width; width: root.manager-width; height: parent.height;
             background: #fafafa; border-width: 1px; border-color: #a0aab3;
             Rectangle {width: parent.width; height: 27px; background: #d9e0e8;
                 Text {x: 7px; width: parent.width - 40px; height: parent.height; text: "Object Manager"; z: 1; font-size: 12px; font-weight: 600; vertical-alignment: center;}
@@ -329,9 +400,50 @@ export component OpenCalcWindow inherits Window {
                 Text {x: 19px; y: 56px; text: "＋ Add Apps"; color: #5d7385; font-size: 12px;}
             }
         }
+        // Draggable dividers; the center workspace fills the remaining width.
+        if root.show-explorer: Rectangle {
+            x: root.explorer-width - 4px;
+            y: 0px;
+            width: 7px;
+            height: parent.height;
+            z: 900;
+            background: explorer-grip.has-hover ? #79a7c8 : #b2bac2;
+            explorer-grip := TouchArea {
+                property <length> start-width: 245px;
+                mouse-cursor: MouseCursor.col-resize;
+                pointer-event(event) => {
+                    if event.kind == PointerEventKind.down {
+                        self.start-width = root.explorer-width;
+                    }
+                }
+                moved => {
+                    root.explorer-width = max(180px, min(420px, self.start-width + self.mouse-x - self.pressed-x));
+                }
+            }
+        }
+        if root.show-manager: Rectangle {
+            x: parent.width - root.manager-width - 3px;
+            y: 0px;
+            width: 7px;
+            height: parent.height;
+            z: 900;
+            background: manager-grip.has-hover ? #79a7c8 : #b2bac2;
+            manager-grip := TouchArea {
+                property <length> start-width: 220px;
+                mouse-cursor: MouseCursor.col-resize;
+                pointer-event(event) => {
+                    if event.kind == PointerEventKind.down {
+                        self.start-width = root.manager-width;
+                    }
+                }
+                moved => {
+                    root.manager-width = max(175px, min(380px, self.start-width - self.mouse-x + self.pressed-x));
+                }
+            }
+        }
         if root.show-results: Rectangle {
-            x: root.show-explorer ? 244px : 0px; y: parent.height - 125px;
-            width: parent.width - (root.show-explorer ? 244px : 0px) - (root.show-manager ? 220px : 0px);
+            x: root.show-explorer ? root.explorer-width : 0px; y: parent.height - 125px;
+            width: parent.width - (root.show-explorer ? root.explorer-width : 0px) - (root.show-manager ? root.manager-width : 0px);
             height: 125px; background: #ffffff; border-width: 1px; border-color: #9da8b3;
             Rectangle {width: parent.width; height: 26px; background: #d9e0e8;
                 Text {x: 7px; width: parent.width - 14px; height: parent.height; text: "Results Log"; font-size: 12px; vertical-alignment: center;}

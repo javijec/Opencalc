@@ -28,7 +28,7 @@ impl Workspace {
         Self {
             documents: Rc::new(VecModel::from(vec![
                 doc(2, "Graph1", "graph", 350, 120, 550, 400, 1, false),
-                doc(1, "Book1", "workbook", 36, 26, 570, 440, 2, true),
+                doc(1, "Book1", "workbook", 36, 26, 660, 440, 2, true),
             ])),
             rows: Rc::new(VecModel::from(rows)),
             menu_items: Rc::new(VecModel::from(menu_for(0))),
@@ -56,7 +56,7 @@ impl Workspace {
         let (name, w, h) = match kind {
             "graph" => { let n=self.next_graph; self.next_graph+=1; (format!("Graph{n}"), 550, 400) },
             "notes" => { let n=self.next_notes; self.next_notes+=1; (format!("Notes{n}"), 480, 300) },
-            _ => { let n=self.next_book; self.next_book+=1; (format!("Book{n}"), 570, 440) },
+            _ => { let n=self.next_book; self.next_book+=1; (format!("Book{n}"), 660, 440) },
         };
         let id=self.next_id;
         self.next_id+=1;

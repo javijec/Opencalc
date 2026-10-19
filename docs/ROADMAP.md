@@ -17,3 +17,9 @@
 Implement a scientific engine, importing/exporting, analysis dialogs and integration/adapters for AlphaPlot when useful.
 
 No OriginLab resources are included; the interface is an independent implementation.
+
+## Classic workspace layout polish
+- Project Explorer and Object Manager splitters can be dragged to resize panels.
+- Worksheet header, metadata bands, and data grid align on a consistent 525px viewport.
+- Cells are visually clipped and have single-line numeric editing; a fourth preview column is shown.
+- New workbook widths provide room for the wider worksheet.
