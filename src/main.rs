@@ -2,7 +2,7 @@
 mod workspace;
 use slint::{ComponentHandle, ModelRc, SharedString};
 use std::{cell::RefCell,rc::Rc};
-use workspace::{menu_for, menu_with_view_state, menu_height, submenu_for, Workspace};
+use workspace::{menu_with_view_state, menu_height, submenu_for, Workspace};
 slint::include_modules!();
 
 fn update_active(ui:&OpenCalcWindow, state:&Workspace) {

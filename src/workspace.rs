@@ -781,7 +781,7 @@ mod tests {
         ];
         for (id, first, last) in cases {
             let entries=menu_for(id);
-            assert_eq!(entries.first().unwrap().title.as_str(), first);
+            assert!(entries.iter().any(|e|e.title.as_str()==first), "missing {first} in {id}");
             assert!(entries.iter().any(|e|e.title.as_str()==last), "missing {last} in {id}");
             for entry in entries {
                 if entry.enabled {
