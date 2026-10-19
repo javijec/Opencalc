@@ -98,8 +98,8 @@ component WorkspaceDocument inherits Rectangle {
                 x: 0px; y: 24px;
                 width: parent.width;
                 height: parent.height - 49px;
-                content-width: 405px;
-                content-height: 100px + root.rows.length * 24px;
+                viewport-width: 405px;
+                viewport-height: 100px + root.rows.length * 24px;
                 Rectangle {x: 0px; y: 0px; width: 405px; height: 100px; background: #fffde8;
                     for title[index] in ["Long Name", "Units", "Comments", "F(x)="]: Rectangle {
                         y: index * 25px; width: parent.width; height: 25px;
@@ -147,7 +147,7 @@ component WorkspaceDocument inherits Rectangle {
                 for index in 40: Rectangle {
                     x: 64px + index*9px;
                     y: 155px - (index*(39-index))*0.22px;
-                    width: 4px; height: 4px; radius: 2px; background: #315da1;
+                    width: 4px; height: 4px; border-radius: 2px; background: #315da1;
                 }
                 Text {x: 120px; y: parent.height - 48px; text: "X Axis"; font-size: 12px; color: #333333;}
                 Text {x: 8px; y: 14px; text: "Y Axis"; font-size: 12px; color: #333333;}
@@ -267,9 +267,9 @@ export component OpenCalcWindow inherits Window {
                 Text {x: 8px; y: 5px; text: "Name                        Type"; font-size: 11px; color: #586674;}
                 for doc[index] in root.documents: Rectangle {
                     x: 3px; y: 29px + index*25px; width: parent.width - 6px; height: 24px;
-                    background: doc.active ? #c5dff4 : (area.has-hover ? #eaf3ff : #ffffff);
+                    background: doc.active ? #c5dff4 : (explorer-area.has-hover ? #eaf3ff : #ffffff);
                     Text {x: 8px; text: (doc.kind == "graph" ? "▧ " : (doc.kind == "notes" ? "▤ " : "▦ ")) + doc.name; font-size: 12px; color: #2c3947; vertical-alignment: center;}
-                    area := TouchArea {clicked => {root.activate-document(doc.id);}}
+                    explorer-area := TouchArea {clicked => {root.activate-document(doc.id);}}
                 }
             }
         }
@@ -328,9 +328,9 @@ export component OpenCalcWindow inherits Window {
         background: #ffffff; border-width: 1px; border-color: #a7b1ba;
         for action[index] in root.menu-items: Rectangle {
             x: 3px; y: 3px + index*27px; width: parent.width - 6px; height: 27px;
-            background: action.enabled && area.has-hover ? #dbeefd : #ffffff;
+            background: action.enabled && menu-area.has-hover ? #dbeefd : #ffffff;
             Text {x: 8px; width: parent.width - 12px; text: action.title; color: action.enabled ? #303030 : #b1b1b1; font-size: 12px; vertical-alignment: center;}
-            area := TouchArea {enabled: action.enabled; clicked => {root.active-menu = -1; root.command(action.command);}}
+            menu-area := TouchArea {enabled: action.enabled; clicked => {root.active-menu = -1; root.command(action.command);}}
         }
     }
     if root.dialog-title != "": Rectangle {
