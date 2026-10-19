@@ -40,6 +40,8 @@ fn main() -> Result<(),slint::PlatformError> {
                 "new-graph" => state.borrow_mut().create("graph"),
                 "new-notes" => state.borrow_mut().create("notes"),
                 "close-active" => {let id=state.borrow().active().map(|d|d.id);if let Some(id)=id {state.borrow_mut().close(id);}},
+                "maximize-app" => ui.window().set_maximized(!ui.window().is_maximized()),
+                "maximize-doc" => {let id=state.borrow().active().map(|d|d.id);if let Some(id)=id {state.borrow_mut().toggle_maximize(id);}},
                 "tile" => state.borrow_mut().tile(),
                 "cascade" => state.borrow_mut().cascade(),
                 "toggle-explorer" => ui.set_show_explorer(!ui.get_show_explorer()),
@@ -76,6 +78,13 @@ fn main() -> Result<(),slint::PlatformError> {
     {
         let state=state.clone();
         ui.on_cell_edited(move |r,c,value| {state.borrow_mut().edit_cell(r,c,value);});
+    }
+    {
+        let state=state.clone(); let weak=ui.as_weak();
+        ui.on_maximize_document(move |id| {
+            state.borrow_mut().toggle_maximize(id);
+            if let Some(ui)=weak.upgrade() {update_active(&ui,&state.borrow());}
+        });
     }
     ui.run()
 }
