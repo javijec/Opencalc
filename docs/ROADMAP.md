@@ -28,3 +28,12 @@ No OriginLab resources are included; the interface is an independent implementat
 - Menu captions, worksheet labels, column headings, and MDI title text now use explicit offset and natural text metrics.
 - New bottom-right resize handles update the in-memory Rust document geometry; tests validate minimum sizes.
 - Continued development uses only original code and placeholder icons, not OriginLab assets.
+
+## OriginPro 2026b classic menu bar priority
+- [x] Independent Slint menu-bar component (ui/origin_menu.slint).
+- [x] Variable top-level menu widths and documented Preferences menu.
+- [x] Context-sensitive menubar: workbook/graph/notes.
+- [x] Styled dropdown items, shortcuts, disabled commands, dividers, simple submenus.
+- [ ] Compare with actual OriginPro 2026b reference captures for pixel-accurate sizes and content.
+- [ ] Complete nested submenu hover and keyboard navigation (Alt/F10/Escape).
+- [ ] Add remaining official command hierarchy; menu appearance does not imply implementation.

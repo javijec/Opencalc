@@ -1,5 +1,5 @@
 //! In-memory document model for OpenCalc's visual-only first phase.
-use crate::{DocumentInfo, MenuAction, SheetRow};
+use crate::{DocumentInfo, MenuHeader, MenuAction, SheetRow};
 use slint::{Model, SharedString, VecModel};
 use std::rc::Rc;
 
@@ -7,6 +7,8 @@ pub struct Workspace {
     pub documents: Rc<VecModel<DocumentInfo>>,
     pub rows: Rc<VecModel<SheetRow>>,
     pub menu_items: Rc<VecModel<MenuAction>>,
+    pub submenu_items: Rc<VecModel<MenuAction>>,
+    pub menu_headers: Rc<VecModel<MenuHeader>>,
     next_id: i32,
     next_book: i32,
     next_graph: i32,
@@ -32,12 +34,19 @@ impl Workspace {
             ])),
             rows: Rc::new(VecModel::from(rows)),
             menu_items: Rc::new(VecModel::from(menu_for(0))),
+            submenu_items: Rc::new(VecModel::from(Vec::new())),
+            menu_headers: Rc::new(VecModel::from(headers_for("workbook"))),
             next_id: 3, next_book: 2, next_graph: 2, next_notes: 1, z: 3,
         }
     }
 
     pub fn active(&self) -> Option<DocumentInfo> {
         (0..self.documents.row_count()).filter_map(|i| self.documents.row_data(i)).find(|d| d.active)
+    }
+
+    fn sync_headers(&self) {
+        let kind = self.active().map(|d| d.kind.to_string()).unwrap_or_default();
+        self.menu_headers.set_vec(headers_for(&kind));
     }
 
     pub fn activate(&mut self, id: i32) {
@@ -50,6 +59,7 @@ impl Workspace {
                 self.documents.set_row_data(i, d);
             }
         }
+        self.sync_headers();
     }
 
     pub fn create(&mut self, kind: &str) {
@@ -66,6 +76,7 @@ impl Workspace {
         }
         let offset=(id % 9)*24;
         self.documents.push(doc(id,&name,kind,offset+20,offset+20,w,h,self.z,true));
+        self.sync_headers();
     }
 
     pub fn close(&mut self, id: i32) {
@@ -73,6 +84,8 @@ impl Workspace {
             self.documents.remove(i);
             if let Some(d)=(0..self.documents.row_count()).filter_map(|j| self.documents.row_data(j)).max_by_key(|d| d.z) {
                 self.activate(d.id);
+            } else {
+                self.sync_headers();
             }
         }
     }
@@ -151,29 +164,282 @@ impl Workspace {
     }
 }
 
-pub fn menu_for(index: i32) -> Vec<MenuAction> {
-    let entries: &[(&str,&str,bool)] = match index {
-        0 => &[("New Workbook","new-book",true),("New Graph","new-graph",true),("New Notes","new-notes",true),("Open Project...","open",false),("Save Project","save",false),("Close Window","close-active",true),("Exit","exit",true)],
-        1 => &[("Undo","undo",false),("Redo","redo",false),("Copy","copy",false),("Paste","paste",false)],
-        2 => &[("Project Explorer","toggle-explorer",true),("Object Manager","toggle-manager",true),("Results Log","toggle-results",true)],
-        3 => &[("Import Wizard...","import",false),("Recalculate","recalculate",false)],
-        4 => &[("2D Line","new-graph",true),("2D Scatter","new-graph",true),("3D Surface","3d",false)],
-        5 => &[("Set Column Values...","set-column",false)],
-        6 => &[("Add New Sheets","new-sheet",false)],
-        7 => &[("Nonlinear Curve Fit...","nlsf",false),("FFT...","fft",false)],
-        8 => &[("Descriptive Statistics","stats",false)],
-        9 => &[("Axis...","axis",true),("Plot Details...","plot-details",true)],
-        10 => &[("Options...","options",false)],
-        11 => &[("Maximize / Restore Application","maximize-app",true),("Maximize / Restore Document","maximize-doc",true),("Cascade","cascade",true),("Tile","tile",true)],
-        12 => &[("About OpenCalc","about",true)],
-        _ => &[],
+// Stable IDs allow the menu bar to change with the active window without
+// binding actions to their temporary horizontal index.
+pub fn headers_for(kind: &str) -> Vec<MenuHeader> {
+    let ids: &[i32] = match kind {
+        "graph" => &[0,1,2,3,4,15,7,8,16,9,10,13,11,12],
+        "notes" => &[0,1,2,9,10,13,11,12],
+        "none" => &[0,1,2,10,13,11,12],
+        _ => &[0,1,2,3,4,5,6,7,8,9,10,13,14,11,12],
     };
-    entries.iter().map(|&(title,command,enabled)| MenuAction {title:title.into(),command:command.into(),enabled}).collect()
+    let mut position=3;
+    ids.iter().map(|&id| {
+        let (title,width) = match id {
+            0 => ("File",39), 1 => ("Edit",40), 2 => ("View",46),
+            3 => ("Data",46), 4 => ("Plot",42), 5 => ("Column",67),
+            6 => ("Worksheet",83), 7 => ("Analysis",73),
+            8 => ("Statistics",77), 9 => ("Format",64),
+            10 => ("Tools",53), 11 => ("Window",66),
+            12 => ("Help",44), 13 => ("Preferences",91),
+            14 => ("Connectivity",90), 15 => ("Insert",51),
+            16 => ("Gadgets",67), _ => ("Structure",72)
+        };
+        let header=MenuHeader { id, title: title.into(), offset: position, width };
+        position+=width;
+        header
+    }).collect()
+}
+
+// Each row: label|command|shortcut. "!" means visually present but unavailable;
+// "@name" opens a submenu. A single dash inserts a Windows-style separator.
+fn parse_menu(source: &str) -> Vec<MenuAction> {
+    let mut top=0;
+    source.lines().map(str::trim).filter(|line| !line.is_empty()).map(|line| {
+        let (title,cmd,shortcut) = if line=="-" {("-","","")} else {
+            let mut parts=line.splitn(3,'|');
+            (parts.next().unwrap_or(""),parts.next().unwrap_or("!"),parts.next().unwrap_or(""))
+        };
+        let separator=title=="-";
+        let submenu=cmd.strip_prefix('@').unwrap_or("");
+        let kind=if separator {"separator"} else if !submenu.is_empty() {"submenu"} else {"item"};
+        let height=if separator {9} else {25};
+        let action=MenuAction {
+            title: if separator { "".into() } else {title.into()},
+            command: if !separator && submenu.is_empty() && cmd!="!" {cmd.into()} else {"".into()},
+            enabled: !separator && cmd!="!" && !cmd.is_empty(),
+            entry_kind: kind.into(),
+            shortcut: shortcut.into(),
+            submenu: submenu.into(),
+            top,
+            height,
+        };
+        top+=height;
+        action
+    }).collect()
+}
+
+pub fn menu_height(entries: &[MenuAction]) -> i32 {
+    entries.last().map(|e|e.top+e.height).unwrap_or(0)
+}
+
+pub fn menu_for(index:i32) -> Vec<MenuAction> {
+    let source = match index {
+        0 => r#"
+New|@file-new|
+Open...|!|Ctrl+O
+Open Recent|@recent|
+-
+Save Project|!|Ctrl+S
+Save Project As...|!|
+-
+Import Wizard...|!|Ctrl+3
+Export Graphs...|!|
+-
+Close Window|close-active|Ctrl+W
+Exit|exit|
+"#,
+        1 => r#"
+Undo|!|Ctrl+Z
+Redo|!|Ctrl+Y
+-
+Cut|!|Ctrl+X
+Copy|!|Ctrl+C
+Paste|!|Ctrl+V
+Delete|!|Del
+-
+Select All|!|Ctrl+A
+Find...|!|Ctrl+F
+"#,
+        2 => r#"
+Project Explorer|toggle-explorer|Alt+1
+Object Manager|toggle-manager|Alt+8
+Results Log|toggle-results|Alt+2
+Command Window|!|Alt+3
+-
+Toolbars...|!|Ctrl+T
+Status Bar|!|
+-
+Show Grid|!|
+"#,
+        3 => r#"
+Import from File|@data-import|
+Connect to File|!|
+Re-import Directly|!|Ctrl+4
+-
+Sort Worksheet|!|
+Filter|!|
+-
+Recalculate|!|
+"#,
+        4 => r#"
+Basic 2D|@plot-2d|
+Multi-Panel/Axis|!|
+Contour|!|
+3D and Contour|!|
+-
+Plot Setup...|!|
+Template Library...|!|
+"#,
+        5 => r#"
+Set Column Values...|!|
+Add New Columns|!|
+Move Columns|!|
+-
+Set as X|!|
+Set as Y|!|
+Set as Z|!|
+-
+Column Properties...|!|
+"#,
+        6 => r#"
+Add New Sheets|!|
+Duplicate Worksheet|!|
+-
+Worksheet Query...|!|
+Unstack Columns...|!|
+Pivot Table...|!|
+-
+Worksheet Properties...|!|
+"#,
+        7 => r#"
+Mathematics|@analysis-math|
+Fitting|@analysis-fit|
+Peaks and Baseline|!|
+Signal Processing|@analysis-signal|
+-
+Linear Fit...|!|
+Nonlinear Curve Fit...|!|
+"#,
+        8 => r#"
+Descriptive Statistics|@stats-descriptive|
+Hypothesis Testing|!|
+ANOVA|!|
+Regression|!|
+-
+Statistics on Columns...|!|
+"#,
+        9 => r#"
+Axis...|axis|
+Plot Details...|plot-details|
+-
+Page...|!|
+Layer...|!|
+Theme Organizer...|!|
+"#,
+        10 => r#"
+Fitting Function Builder...|!|F8
+Fitting Function Organizer...|!|F9
+-
+Code Builder...|!|
+Apps...|!|
+Customize...|!|
+"#,
+        11 => r#"
+Cascade|cascade|
+Tile Horizontally|tile|
+Tile Vertically|tile|
+-
+Maximize / Restore Document|maximize-doc|
+Maximize / Restore Application|maximize-app|
+-
+Close Window|close-active|Ctrl+W
+"#,
+        12 => r#"
+Origin Help (reference)|!|F1
+Learning Center...|!|
+App Center...|!|F10
+-
+About OpenCalc|about|
+"#,
+        13 => r#"
+Options...|!|Ctrl+U
+Theme Organizer...|!|F7
+-
+Custom Menu Organizer...|!|
+System Variables...|!|
+-
+Reset Workspace...|!|
+"#,
+        14 => r#"
+Data Connector...|!|
+Manage Connectors...|!|
+-
+Database Query...|!|
+"#,
+        15 => r#"
+Text...|!|
+Legend...|!|
+Axis...|axis|
+-
+Function Plot...|!|
+"#,
+        16 => r#"
+Quick Fit...|!|
+Statistics...|!|
+Integrate...|!|
+FFT...|!|
+-
+Vertical Cursor...|!|
+"#,
+        _ => "",
+    };
+    parse_menu(source)
+}
+
+pub fn submenu_for(key:&str) -> Vec<MenuAction> {
+    let source=match key {
+        "file-new" => r#"
+Workbook|new-book|Ctrl+N
+Graph|new-graph|
+Notes|new-notes|
+-
+Matrixbook|!|
+Function Plot|!|
+"#,
+        "recent" => "No recent projects|!|",
+        "data-import" => r#"
+Import Wizard...|!|Ctrl+3
+Single ASCII...|!|Ctrl+K
+Excel...|!|
+CSV...|!|
+"#,
+        "plot-2d" => r#"
+Line|new-graph|
+Scatter|new-graph|
+Line + Symbol|new-graph|
+Column|new-graph|
+Area|new-graph|
+"#,
+        "analysis-math" => "Differentiate...|!|\nIntegrate...|!|\nNormalize Columns...|!|",
+        "analysis-fit" => "Linear Fit...|!|\nPolynomial Fit...|!|\nNonlinear Curve Fit...|!|",
+        "analysis-signal" => "FFT...|!|\nSmooth...|!|\nDigital Filter...|!|",
+        "stats-descriptive" => "Statistics on Columns...|!|\nStatistics on Rows...|!|",
+        _ => "",
+    };
+    parse_menu(source)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test] fn menu_header_changes_with_active_document() {
+        let mut w=Workspace::demo();
+        assert!(w.menu_headers.iter().any(|h| h.title.as_str()=="Worksheet"));
+        assert!(w.menu_headers.iter().any(|h| h.title.as_str()=="Preferences"));
+        w.activate(2);
+        assert!(w.menu_headers.iter().any(|h| h.title.as_str()=="Gadgets"));
+        assert!(!w.menu_headers.iter().any(|h| h.title.as_str()=="Column"));
+    }
+
+    #[test] fn menu_rows_and_submenus() {
+        let file=menu_for(0);
+        assert!(file.iter().any(|entry| entry.submenu.as_str()=="file-new"));
+        assert!(file.iter().any(|entry| entry.entry_kind.as_str()=="separator"));
+        assert!(menu_height(&file)>0);
+        assert!(submenu_for("file-new").iter().any(|e| e.command.as_str()=="new-book"));
+    }
+
     #[test] fn add_and_close() {
         let mut w=Workspace::demo();
         w.create("workbook");

@@ -1,0 +1,158 @@
+import { MenuHeader, MenuAction } from "types.slint";
+
+component OriginMenuCaption inherits Rectangle {
+    in property <string> caption;
+    in property <bool> selected;
+    callback clicked();
+    height: 27px;
+    background: selected ? #c6dff1 : (area.has-hover ? #e6eff8 : #f4f4f4);
+    Text { x: 10px; y: 6px; text: root.caption; color: #202020; font-size: 12px; }
+    area := TouchArea { clicked => { root.clicked(); } }
+}
+
+export component OriginMenuBar inherits Rectangle {
+    in property <[MenuHeader]> headers;
+    in property <[MenuAction]> actions;
+    in property <[MenuAction]> submenu-actions;
+    in-out property <int> active-menu: -1;
+    in-out property <string> active-submenu: "";
+    in property <int> popup-height: 0;
+    in property <int> submenu-height: 0;
+    in-out property <length> popup-x: 0px;
+    in-out property <length> submenu-y: 0px;
+    callback menu-selected(int);
+    callback submenu-selected(string);
+    callback command(string);
+
+    height: 28px;
+    background: #f4f4f4;
+    border-width: 1px;
+    border-color: #d9dde1;
+
+    for header in root.headers: OriginMenuCaption {
+        x: header.offset * 1px;
+        y: 0px;
+        width: header.width * 1px;
+        caption: header.title;
+        selected: root.active-menu == header.id;
+        clicked => {
+            if root.active-menu == header.id {
+                root.active-menu = -1;
+                root.active-submenu = "";
+            } else {
+                root.active-menu = header.id;
+                root.active-submenu = "";
+                root.popup-x = header.offset * 1px;
+                root.menu-selected(header.id);
+            }
+        }
+    }
+
+    if root.active-menu >= 0: Rectangle {
+        x: min(root.popup-x, root.width - 278px);
+        y: 27px;
+        width: 274px;
+        height: root.popup-height * 1px + 7px;
+        z: 50;
+        background: #ffffff;
+        border-width: 1px;
+        border-color: #a8a8a8;
+        Rectangle {
+            x: 1px; y: 1px;
+            width: 29px; height: parent.height - 2px;
+            background: #f4f4f4;
+        }
+        for action in root.actions: Rectangle {
+            x: 2px; y: 3px + action.top * 1px;
+            width: parent.width - 4px;
+            height: action.height * 1px;
+            background: action.entry-kind != "separator" && action.enabled && row-area.has-hover
+                ? #dcecf8 : #00000000;
+            if action.entry-kind == "separator": Rectangle {
+                x: 31px; y: 4px;
+                width: parent.width - 38px; height: 1px;
+                background: #dbdbdb;
+            }
+            if action.entry-kind != "separator": Text {
+                x: 35px; y: 5px;
+                width: parent.width - 80px;
+                text: action.title;
+                font-size: 12px;
+                color: action.enabled ? #1d1d1d : #9d9d9d;
+                overflow: elide;
+            }
+            if action.entry-kind == "item" && action.shortcut != "": Text {
+                x: 176px; y: 5px; width: 68px;
+                text: action.shortcut;
+                font-size: 11px;
+                color: action.enabled ? #555555 : #b4b4b4;
+                horizontal-alignment: right;
+            }
+            if action.entry-kind == "submenu": Text {
+                x: parent.width - 22px; y: 4px;
+                text: ">";
+                font-size: 13px;
+                color: action.enabled ? #404040 : #adadad;
+            }
+            row-area := TouchArea {
+                enabled: action.enabled && action.entry-kind != "separator";
+                clicked => {
+                    if action.entry-kind == "submenu" {
+                        root.active-submenu = action.submenu;
+                        root.submenu-y = 30px + action.top * 1px;
+                        root.submenu-selected(action.submenu);
+                    } else {
+                        root.active-menu = -1;
+                        root.active-submenu = "";
+                        root.command(action.command);
+                    }
+                }
+            }
+        }
+    }
+
+    if root.active-menu >= 0 && root.active-submenu != "": Rectangle {
+        x: min(root.popup-x + 270px, root.width - 260px);
+        y: root.submenu-y;
+        width: 252px;
+        height: root.submenu-height * 1px + 7px;
+        z: 60;
+        background: #ffffff;
+        border-width: 1px;
+        border-color: #a8a8a8;
+        Rectangle { x: 1px; y: 1px; width: 29px; height: parent.height - 2px; background: #f4f4f4; }
+        for action in root.submenu-actions: Rectangle {
+            x: 2px; y: 3px + action.top * 1px;
+            width: parent.width - 4px;
+            height: action.height * 1px;
+            background: action.enabled && sub-area.has-hover && action.entry-kind != "separator"
+                ? #dcecf8 : #00000000;
+            if action.entry-kind == "separator": Rectangle {
+                x: 31px; y: 4px;
+                width: parent.width - 38px; height: 1px;
+                background: #dbdbdb;
+            }
+            if action.entry-kind != "separator": Text {
+                x: 35px; y: 5px;
+                text: action.title;
+                font-size: 12px;
+                color: action.enabled ? #1d1d1d : #9d9d9d;
+            }
+            if action.shortcut != "": Text {
+                x: 165px; y: 5px; width: 60px;
+                text: action.shortcut;
+                font-size: 11px;
+                color: #626262;
+                horizontal-alignment: right;
+            }
+            sub-area := TouchArea {
+                enabled: action.enabled && action.entry-kind == "item";
+                clicked => {
+                    root.active-menu = -1;
+                    root.active-submenu = "";
+                    root.command(action.command);
+                }
+            }
+        }
+    }
+}

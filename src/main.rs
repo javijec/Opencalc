@@ -2,7 +2,7 @@
 mod workspace;
 use slint::{ComponentHandle, ModelRc, SharedString};
 use std::{cell::RefCell,rc::Rc};
-use workspace::{menu_for,Workspace};
+use workspace::{menu_for, menu_height, submenu_for, Workspace};
 slint::include_modules!();
 
 fn update_active(ui:&OpenCalcWindow, state:&Workspace) {
@@ -23,11 +23,32 @@ fn main() -> Result<(),slint::PlatformError> {
         ui.set_documents(ModelRc::from(s.documents.clone()));
         ui.set_rows(ModelRc::from(s.rows.clone()));
         ui.set_menu_items(ModelRc::from(s.menu_items.clone()));
+        ui.set_submenu_items(ModelRc::from(s.submenu_items.clone()));
+        ui.set_menu_headers(ModelRc::from(s.menu_headers.clone()));
         update_active(&ui,&s);
     }
     {
-        let state=state.clone();
-        ui.on_menu_selected(move |index| {state.borrow().menu_items.set_vec(menu_for(index));});
+        let state=state.clone(); let weak=ui.as_weak();
+        ui.on_menu_selected(move |index| {
+            let items=menu_for(index);
+            if let Some(ui)=weak.upgrade() {
+                ui.set_menu_height(menu_height(&items));
+                ui.set_submenu_height(0);
+            }
+            let s=state.borrow();
+            s.menu_items.set_vec(items);
+            s.submenu_items.set_vec(Vec::new());
+        });
+    }
+    {
+        let state=state.clone(); let weak=ui.as_weak();
+        ui.on_submenu_selected(move |key| {
+            let items=submenu_for(key.as_str());
+            if let Some(ui)=weak.upgrade() {
+                ui.set_submenu_height(menu_height(&items));
+            }
+            state.borrow().submenu_items.set_vec(items);
+        });
     }
     {
         let state=state.clone();

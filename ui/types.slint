@@ -19,8 +19,19 @@ export struct SheetRow {
     z: string,
 }
 
+export struct MenuHeader {
+    id: int,
+    title: string,
+    offset: int,
+    width: int,
+}
 export struct MenuAction {
     title: string,
     command: string,
     enabled: bool,
+    entry-kind: string,
+    shortcut: string,
+    submenu: string,
+    top: int,
+    height: int,
 }
