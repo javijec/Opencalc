@@ -5,10 +5,10 @@ component ClassicMenu inherits Rectangle {
     in property <string> title;
     in property <bool> selected: false;
     callback clicked();
-    width: 64px;
+    width: 72px;
     height: 27px;
     background: selected ? #cfe6f8 : (area.has-hover ? #e6f0fa : #f4f4f4);
-    Text {text: root.title; color: #232323; font-size: 12px; horizontal-alignment: center; vertical-alignment: center;}
+    Text {text: root.title; width: parent.width; height: parent.height; color: #232323; font-size: 12px; horizontal-alignment: center; vertical-alignment: center;}
     area := TouchArea {clicked => {root.clicked();}}
 }
 
@@ -20,7 +20,7 @@ component ClassicTool inherits Rectangle {
     background: root.enabled && area.has-hover ? #d8eafd : #f6f6f6;
     border-width: root.enabled && area.has-hover ? 1px : 0px;
     border-color: #97b6d4;
-    Text { text: root.symbol; font-size: 14px; color: root.enabled ? #344659 : #a9b2bd; horizontal-alignment: center; vertical-alignment: center; }
+    Text { text: root.symbol; width: parent.width; height: parent.height; font-size: 12px; color: root.enabled ? #344659 : #a9b2bd; horizontal-alignment: center; vertical-alignment: center; }
     area := TouchArea {enabled: root.enabled; clicked => {root.clicked();}}
 }
 
@@ -163,7 +163,11 @@ component WorkspaceDocument inherits Rectangle {
 export component OpenCalcWindow inherits Window {
     title: "OpenCalc — Classic Scientific Workspace";
     default-font-family: "Segoe UI";
-    width: 1370px; height: 850px;
+    // Preferred size allows native resize/maximize on Windows.
+    preferred-width: 1150px;
+    preferred-height: 680px;
+    min-width: 960px;
+    min-height: 560px;
     background: #f0f1f3;
 
     in property <[DocumentInfo]> documents;
@@ -189,7 +193,7 @@ export component OpenCalcWindow inherits Window {
         width: parent.width; height: 28px;
         background: #f6f6f6; border-width: 1px; border-color: #d2d7dc;
         for name[index] in ["File","Edit","View","Data","Plot","Column","Worksheet","Analysis","Statistics","Format","Tools","Window","Help"]: ClassicMenu {
-            x: 4px + index*64px;
+            x: 4px + index*72px;
             title: name;
             selected: root.active-menu == index;
             clicked => {
@@ -203,9 +207,9 @@ export component OpenCalcWindow inherits Window {
         background: #f7f7f7; border-width: 1px; border-color: #d4d8dc;
         HorizontalLayout {
             x: 8px; spacing: 3px;
-            ClassicTool {symbol: "▣"; clicked => {root.command("new-book");}}
-            ClassicTool {symbol: "▤"; clicked => {root.command("new-notes");}}
-            ClassicTool {symbol: "◩"; clicked => {root.command("new-graph");}}
+            ClassicTool {symbol: "BK"; clicked => {root.command("new-book");}}
+            ClassicTool {symbol: "NT"; clicked => {root.command("new-notes");}}
+            ClassicTool {symbol: "GR"; clicked => {root.command("new-graph");}}
             ClassicTool {symbol: "▱"; enabled: false;}
             ClassicTool {symbol: "▣"; enabled: false;}
             Rectangle {width: 12px;}
@@ -214,9 +218,9 @@ export component OpenCalcWindow inherits Window {
             ClassicTool {symbol: "↶"; enabled: false;}
             ClassicTool {symbol: "↷"; enabled: false;}
             Rectangle {width: 12px;}
-            ClassicTool {symbol: "▥"; clicked => {root.command("toggle-explorer");}}
-            ClassicTool {symbol: "▤"; clicked => {root.command("toggle-manager");}}
-            ClassicTool {symbol: "▦"; clicked => {root.command("toggle-results");}}
+            ClassicTool {symbol: "PE"; clicked => {root.command("toggle-explorer");}}
+            ClassicTool {symbol: "OM"; clicked => {root.command("toggle-manager");}}
+            ClassicTool {symbol: "RL"; clicked => {root.command("toggle-results");}}
             Rectangle {width: 12px;}
             Text {text: "Default Arial"; width: 93px; font-size: 12px; color: #4b5663; vertical-alignment: center;}
             Text {text: "10"; width: 22px; font-size: 12px; color: #4b5663; vertical-alignment: center;}
@@ -230,7 +234,7 @@ export component OpenCalcWindow inherits Window {
         background: #f7f7f7; border-width: 1px; border-color: #d4d8dc;
         HorizontalLayout {
             x: 8px; spacing: 3px;
-            for icon in ["╱","✣","∿","▁","▦","▥","◰","XY","2D"]: ClassicTool {
+            for icon in ["LN","SC","XY","BR","AR","PI","ER","2D"]: ClassicTool {
                 symbol: icon;
                 clicked => {root.command("new-graph");}
             }
@@ -322,7 +326,7 @@ export component OpenCalcWindow inherits Window {
         Text {x: parent.width - 330px; width: 322px; height: parent.height; text: root.active-name + "   |   UI prototype   |   No engine"; color: #6b7885; font-size: 11px; horizontal-alignment: right; vertical-alignment: center;}
     }
     if root.active-menu >= 0: Rectangle {
-        x: root.active-menu*64px + 5px; y: 28px;
+        x: min(root.active-menu*72px + 5px, root.width - 240px); y: 28px;
         width: 235px; height: root.menu-items.length*27px + 6px; z: 2000;
         background: #ffffff; border-width: 1px; border-color: #a7b1ba;
         for action[index] in root.menu-items: Rectangle {
