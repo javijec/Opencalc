@@ -14,13 +14,26 @@ component ClassicMenu inherits Rectangle {
 
 component ClassicTool inherits Rectangle {
     in property <string> symbol;
+    in property <image> glyph;
+    in property <bool> has-glyph: false;
     in property <bool> enabled: true;
     callback clicked();
     width: 28px; height: 26px;
     background: root.enabled && area.has-hover ? #d8eafd : #f6f6f6;
     border-width: root.enabled && area.has-hover ? 1px : 0px;
     border-color: #97b6d4;
-    Text { text: root.symbol; width: parent.width; height: parent.height; font-size: 12px; color: root.enabled ? #344659 : #a9b2bd; horizontal-alignment: center; vertical-alignment: center; }
+    if root.has-glyph: Image {
+        x: 5px; y: 4px; width: 18px; height: 18px;
+        source: root.glyph;
+        image-fit: contain;
+        colorize: root.enabled ? #344659 : #aebbc7;
+    }
+    if !root.has-glyph: Text {
+        x: 0px; y: 0px; width: parent.width; height: parent.height;
+        text: root.symbol; font-size: 11px;
+        color: root.enabled ? #344659 : #aebbc7;
+        horizontal-alignment: center; vertical-alignment: center;
+    }
     area := TouchArea {enabled: root.enabled; clicked => {root.clicked();}}
 }
 
@@ -335,22 +348,22 @@ export component OpenCalcWindow inherits Window {
         background: #f7f7f7; border-width: 1px; border-color: #d4d8dc;
         HorizontalLayout {
             x: 8px; spacing: 3px;
-            ClassicTool {symbol: "BK"; clicked => {root.command("new-book");}}
-            ClassicTool {symbol: "NT"; clicked => {root.command("new-notes");}}
-            ClassicTool {symbol: "GR"; clicked => {root.command("new-graph");}}
-            ClassicTool {symbol: "OP"; enabled: false;}
-            ClassicTool {symbol: "SV"; enabled: false;}
+            ClassicTool {symbol: "BK"; has-glyph: true; glyph: @image-url("../assets/icons/file-spreadsheet.svg"); clicked => {root.command("new-book");}}
+            ClassicTool {symbol: "NT"; has-glyph: true; glyph: @image-url("../assets/icons/file-text.svg"); clicked => {root.command("new-notes");}}
+            ClassicTool {symbol: "GR"; has-glyph: true; glyph: @image-url("../assets/icons/chart-no-axes-combined.svg"); clicked => {root.command("new-graph");}}
+            ClassicTool {symbol: "OP"; has-glyph: true; glyph: @image-url("../assets/icons/folder-open.svg"); enabled: false;}
+            ClassicTool {symbol: "SV"; has-glyph: true; glyph: @image-url("../assets/icons/save.svg"); enabled: false;}
             Rectangle {
         x: 0px; y: 0px;  // Explicit top-left anchoring (Slint otherwise centers children)width: 12px;}
-            ClassicTool {symbol: "CT"; enabled: false;}
-            ClassicTool {symbol: "CP"; enabled: false;}
-            ClassicTool {symbol: "UN"; enabled: false;}
-            ClassicTool {symbol: "RE"; enabled: false;}
+            ClassicTool {symbol: "CT"; has-glyph: true; glyph: @image-url("../assets/icons/scissors.svg"); enabled: false;}
+            ClassicTool {symbol: "CP"; has-glyph: true; glyph: @image-url("../assets/icons/copy.svg"); enabled: false;}
+            ClassicTool {symbol: "UN"; has-glyph: true; glyph: @image-url("../assets/icons/undo-2.svg"); enabled: false;}
+            ClassicTool {symbol: "RE"; has-glyph: true; glyph: @image-url("../assets/icons/redo-2.svg"); enabled: false;}
             Rectangle {
         x: 0px; y: 0px;  // Explicit top-left anchoring (Slint otherwise centers children)width: 12px;}
-            ClassicTool {symbol: "PE"; clicked => {root.command("toggle-explorer");}}
-            ClassicTool {symbol: "OM"; clicked => {root.command("toggle-manager");}}
-            ClassicTool {symbol: "RL"; clicked => {root.command("toggle-results");}}
+            ClassicTool {symbol: "PE"; has-glyph: true; glyph: @image-url("../assets/icons/folder-tree.svg"); clicked => {root.command("toggle-explorer");}}
+            ClassicTool {symbol: "OM"; has-glyph: true; glyph: @image-url("../assets/icons/list-tree.svg"); clicked => {root.command("toggle-manager");}}
+            ClassicTool {symbol: "RL"; has-glyph: true; glyph: @image-url("../assets/icons/scroll-text.svg"); clicked => {root.command("toggle-results");}}
             Rectangle {
         x: 0px; y: 0px;  // Explicit top-left anchoring (Slint otherwise centers children)width: 12px;}
             Text {text: "Default Arial"; width: 93px; height: 26px; font-size: 12px; color: #4b5663; vertical-alignment: center;}
@@ -366,10 +379,14 @@ export component OpenCalcWindow inherits Window {
         background: #f7f7f7; border-width: 1px; border-color: #d4d8dc;
         HorizontalLayout {
             x: 8px; spacing: 3px;
-            for icon in ["LN","SC","XY","BR","AR","PI","ER","2D"]: ClassicTool {
-                symbol: icon;
-                clicked => {root.command("new-graph");}
-            }
+            ClassicTool {symbol: "LN"; has-glyph: true; glyph: @image-url("../assets/icons/chart-line.svg"); clicked => {root.command("new-graph");}}
+            ClassicTool {symbol: "SC"; has-glyph: true; glyph: @image-url("../assets/icons/chart-scatter.svg"); clicked => {root.command("new-graph");}}
+            ClassicTool {symbol: "XY"; has-glyph: true; glyph: @image-url("../assets/icons/chart-no-axes-combined.svg"); clicked => {root.command("new-graph");}}
+            ClassicTool {symbol: "BR"; has-glyph: true; glyph: @image-url("../assets/icons/chart-column.svg"); clicked => {root.command("new-graph");}}
+            ClassicTool {symbol: "AR"; has-glyph: true; glyph: @image-url("../assets/icons/chart-area.svg"); clicked => {root.command("new-graph");}}
+            ClassicTool {symbol: "PI"; has-glyph: true; glyph: @image-url("../assets/icons/chart-pie.svg"); clicked => {root.command("new-graph");}}
+            ClassicTool {symbol: "ER"; has-glyph: true; glyph: @image-url("../assets/icons/chart-line.svg"); clicked => {root.command("new-graph");}}
+            ClassicTool {symbol: "2D"; has-glyph: true; glyph: @image-url("../assets/icons/chart-scatter.svg"); clicked => {root.command("new-graph");}}
             ClassicTool {symbol: "3D"; enabled: false;}
             Rectangle {
         x: 0px; y: 0px;  // Explicit top-left anchoring (Slint otherwise centers children)width: 14px;}

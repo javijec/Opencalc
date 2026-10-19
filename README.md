@@ -36,3 +36,7 @@ See [docs/ROADMAP.md](docs/ROADMAP.md). The priority is to validate the GUI on W
 ## Licensing
 
 The project currently declares GPL-3.0-or-later; before redistribution, include the license text and review Slint licensing options. No AlphaPlot code has been integrated.
+
+## Iconography
+
+The classic toolbars use SVG icons from [Lucide](https://lucide.dev), stored under `assets/icons/` and bundled by Slint at build time. The relevant ISC/MIT notices are kept in `assets/icons/LUCIDE_LICENSE.txt`. No proprietary OriginPro icon files are used. Disabled actions are still disabled; an icon does not imply an implemented scientific feature.
