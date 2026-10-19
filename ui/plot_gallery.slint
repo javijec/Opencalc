@@ -35,7 +35,6 @@ export component OriginPlotGallery inherits Rectangle {
     background: #ffffff;
     border-width: 1px;
     border-color: #aaaeb6;
-    radius: 3px;
     clip: true;
 
     Rectangle {
@@ -88,7 +87,6 @@ export component OriginPlotGallery inherits Rectangle {
             PlotPreview {
                 x: 23px; y: 7px; width: 30px; height: 29px;
                 kind: index == 0 ? 0 : index == 1 ? 2 : 8;
-                opacity: 0.65;
             }
             Text {
                 x: 1px; y: 41px;
@@ -129,7 +127,6 @@ export component OriginPlotGallery inherits Rectangle {
                     x: 0px; y: 0px;
                     width: parent.width; height: parent.height;
                     kind: tile.icon-kind;
-                    opacity: 0.77;
                 }
             }
             Text {
