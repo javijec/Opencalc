@@ -37,3 +37,9 @@ No OriginLab resources are included; the interface is an independent implementat
 - [ ] Compare with actual OriginPro 2026b reference captures for pixel-accurate sizes and content.
 - [ ] Complete nested submenu hover and keyboard navigation (Alt/F10/Escape).
 - [ ] Add remaining official command hierarchy; menu appearance does not imply implementation.
+
+## OriginPro 2026b reference screenshot matching — File/Edit
+- Corrected the 16-title menu order, including Restructure, from the user's actual OriginPro 2026b screenshot.
+- Replaced provisional File and Edit hierarchies with the pictured entries, relative order, separators, submenu arrows, visible shortcuts, and disabled states.
+- Visible but not yet implemented commands produce a clear preview-only status instead of pretending to perform scientific actions.
+- Other menu dropdowns still require individual reference screenshots.

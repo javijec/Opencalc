@@ -334,6 +334,7 @@ export component OpenCalcWindow inherits Window {
         actions: root.menu-items;
         submenu-actions: root.submenu-items;
         popup-height: root.menu-height;
+        available-height: root.height;
         submenu-height: root.submenu-height;
         active-menu <=> root.active-menu;
         menu-selected(index) => { root.menu-selected(index); }

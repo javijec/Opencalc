@@ -1,4 +1,5 @@
 import { MenuHeader, MenuAction } from "types.slint";
+import { ScrollView } from "std-widgets.slint";
 
 component OriginMenuCaption inherits Rectangle {
     in property <string> caption;
@@ -17,6 +18,7 @@ export component OriginMenuBar inherits Rectangle {
     in-out property <int> active-menu: -1;
     in-out property <string> active-submenu: "";
     in property <int> popup-height: 0;
+    in property <length> available-height: 700px;
     in property <int> submenu-height: 0;
     in-out property <length> popup-x: 0px;
     in-out property <length> submenu-y: 0px;
@@ -49,20 +51,27 @@ export component OriginMenuBar inherits Rectangle {
     }
 
     if root.active-menu >= 0: Rectangle {
-        x: min(root.popup-x, root.width - 278px);
+        x: min(root.popup-x, root.width - (root.active-menu == 0 ? 474px : (root.active-menu == 1 ? 544px : 324px)));
         y: 27px;
-        width: 274px;
-        height: root.popup-height * 1px + 7px;
+        width: root.active-menu == 0 ? 470px : (root.active-menu == 1 ? 540px : 320px);
+        height: min(root.popup-height * 1px + 7px, root.available-height - 37px);
         z: 50;
         background: #ffffff;
         border-width: 1px;
         border-color: #a8a8a8;
-        Rectangle {
-            x: 1px; y: 1px;
-            width: 29px; height: parent.height - 2px;
-            background: #f4f4f4;
-        }
-        for action in root.actions: Rectangle {
+        ScrollView {
+            x: 0px; y: 0px;
+            width: parent.width;
+            height: parent.height;
+            viewport-width: parent.width;
+            viewport-height: root.popup-height * 1px + 7px;
+            Rectangle {
+                x: 1px; y: 1px;
+                width: 29px;
+                height: root.popup-height * 1px + 5px;
+                background: #f4f4f4;
+            }
+            for action in root.actions: Rectangle {
             x: 2px; y: 3px + action.top * 1px;
             width: parent.width - 4px;
             height: action.height * 1px;
@@ -75,17 +84,17 @@ export component OriginMenuBar inherits Rectangle {
             }
             if action.entry-kind != "separator": Text {
                 x: 35px; y: 5px;
-                width: parent.width - 80px;
+                width: parent.width - 60px;
                 text: action.title;
-                font-size: 12px;
-                color: action.enabled ? #1d1d1d : #9d9d9d;
+                font-size: root.active-menu == 0 || root.active-menu == 1 ? 14px : 12px;
+                color: action.enabled ? #1d1d1d : #999999;
                 overflow: elide;
             }
             if action.entry-kind == "item" && action.shortcut != "": Text {
-                x: 176px; y: 5px; width: 68px;
+                x: parent.width - 175px; y: 5px; width: 141px;
                 text: action.shortcut;
-                font-size: 11px;
-                color: action.enabled ? #555555 : #b4b4b4;
+                font-size: root.active-menu == 0 || root.active-menu == 1 ? 13px : 11px;
+                color: action.enabled ? #444444 : #999999;
                 horizontal-alignment: right;
             }
             if action.entry-kind == "submenu": Text {
@@ -109,11 +118,12 @@ export component OriginMenuBar inherits Rectangle {
                 }
             }
         }
+        }
     }
 
     if root.active-menu >= 0 && root.active-submenu != "": Rectangle {
-        x: min(root.popup-x + 270px, root.width - 260px);
-        y: root.submenu-y;
+        x: min(root.popup-x + (root.active-menu == 0 ? 468px : (root.active-menu == 1 ? 538px : 318px)), root.width - 260px);
+        y: min(root.submenu-y, root.available-height - root.submenu-height * 1px - 12px);
         width: 252px;
         height: root.submenu-height * 1px + 7px;
         z: 60;

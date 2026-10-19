@@ -171,19 +171,19 @@ pub fn headers_for(kind: &str) -> Vec<MenuHeader> {
         "graph" => &[0,1,2,3,4,15,7,8,16,9,10,13,11,12],
         "notes" => &[0,1,2,9,10,13,11,12],
         "none" => &[0,1,2,10,13,11,12],
-        _ => &[0,1,2,3,4,5,6,7,8,9,10,13,14,11,12],
+        _ => &[0,1,2,3,4,5,6,17,7,8,9,10,13,14,11,12],
     };
-    let mut position=3;
+    let mut position=25;
     ids.iter().map(|&id| {
         let (title,width) = match id {
-            0 => ("File",39), 1 => ("Edit",40), 2 => ("View",46),
-            3 => ("Data",46), 4 => ("Plot",42), 5 => ("Column",67),
-            6 => ("Worksheet",83), 7 => ("Analysis",73),
-            8 => ("Statistics",77), 9 => ("Format",64),
-            10 => ("Tools",53), 11 => ("Window",66),
-            12 => ("Help",44), 13 => ("Preferences",91),
-            14 => ("Connectivity",90), 15 => ("Insert",51),
-            16 => ("Gadgets",67), _ => ("Structure",72)
+            0 => ("File",44), 1 => ("Edit",46), 2 => ("View",52),
+            3 => ("Data",54), 4 => ("Plot",47), 5 => ("Column",73),
+            6 => ("Worksheet",103), 17 => ("Restructure",96),
+            7 => ("Analysis",79), 8 => ("Statistics",82), 9 => ("Format",63),
+            10 => ("Tools",57), 11 => ("Window",70),
+            12 => ("Help",47), 13 => ("Preferences",105),
+            14 => ("Connectivity",111), 15 => ("Insert",53),
+            16 => ("Gadgets",69), _ => ("Other",72)
         };
         let header=MenuHeader { id, title: title.into(), offset: position, width };
         position+=width;
@@ -193,7 +193,7 @@ pub fn headers_for(kind: &str) -> Vec<MenuHeader> {
 
 // Each row: label|command|shortcut. "!" means visually present but unavailable;
 // "@name" opens a submenu. A single dash inserts a Windows-style separator.
-fn parse_menu(source: &str) -> Vec<MenuAction> {
+fn parse_menu(source: &str, classic: bool) -> Vec<MenuAction> {
     let mut top=0;
     source.lines().map(str::trim).filter(|line| !line.is_empty()).map(|line| {
         let (title,cmd,shortcut) = if line=="-" {("-","","")} else {
@@ -203,10 +203,11 @@ fn parse_menu(source: &str) -> Vec<MenuAction> {
         let separator=title=="-";
         let submenu=cmd.strip_prefix('@').unwrap_or("");
         let kind=if separator {"separator"} else if !submenu.is_empty() {"submenu"} else {"item"};
-        let height=if separator {9} else {25};
+        let height=if separator {9} else if classic {37} else {27};
         let action=MenuAction {
             title: if separator { "".into() } else {title.into()},
-            command: if !separator && submenu.is_empty() && cmd!="!" {cmd.into()} else {"".into()},
+            command: if separator || !submenu.is_empty() || cmd=="!" || cmd.is_empty() {"".into()}
+                     else if cmd=="~" {"preview-only".into()} else {cmd.into()},
             enabled: !separator && cmd!="!" && !cmd.is_empty(),
             entry_kind: kind.into(),
             shortcut: shortcut.into(),
@@ -225,31 +226,84 @@ pub fn menu_height(entries: &[MenuAction]) -> i32 {
 
 pub fn menu_for(index:i32) -> Vec<MenuAction> {
     let source = match index {
+        // OriginPro 2026b Learning Edition File/Edit menu screenshots.
+        // "~" = visually enabled preview-only action; "!" = disabled as in reference.
         0 => r#"
 New|@file-new|
-Open...|!|Ctrl+O
-Open Recent|@recent|
+Sample Projects...|~|
+Clone current Project...|~|
 -
-Save Project|!|Ctrl+S
-Save Project As...|!|
+Open...|~|Ctrl+O
+Open From Cloud...|~|
+Append...|~|
+Close|close-active|
 -
-Import Wizard...|!|Ctrl+3
-Export Graphs...|!|
+Save Project|~|Ctrl+S
+Save Project As...|~|
+Save Project to Cloud...|~|
 -
-Close Window|close-active|Ctrl+W
+Save Window As...|~|Ctrl+\ Ctrl+W
+Save Template As...|~|
+-
+Save Workbook As Analysis Template...|~|
+Add Word Bookmarks to Analysis Template...|~|
+Batch Processing...|~|
+-
+Print...|~|Ctrl+P
+Print Preview|~|
+Page Setup...|~|
+-
+Export|@file-export|
+Recent Exports|@recent-exports|
+-
+Recent Books|@recent-books|
+Recent Graphs|@recent-graphs|
+Recent Projects|@recent-projects|
+-
+Properties...|~|Ctrl+Alt+P
+-
 Exit|exit|
 "#,
         1 => r#"
-Undo|!|Ctrl+Z
+Cannot undo|!|Ctrl+Z
 Redo|!|Ctrl+Y
 -
-Cut|!|Ctrl+X
-Copy|!|Ctrl+C
-Paste|!|Ctrl+V
-Delete|!|Del
+Repeat last Action|~|Ctrl+Backspace
+Reopen Last Analysis Dialog...|!|Ctrl+Shift+Backspace
 -
-Select All|!|Ctrl+A
-Find...|!|Ctrl+F
+Cut|!|Ctrl+X
+Copy|@edit-copy|
+Paste|~|Ctrl+V
+Paste (Insert)|!|
+Paste Transpose|!|
+-
+Paste Link|!|Ctrl+Alt+V
+Paste Link Transpose|!|
+Paste Special|!|
+-
+Select...|~|
+-
+Insert|!|
+Delete|!|
+-
+Clear|!|Delete
+Remove Links...|~|
+Edit Bad Cell Formula...|~|
+Remove Operations for|@edit-remove-operations|
+-
+Set As Begin|!|
+Set As End|!|
+Reset to Full Range|!|
+-
+Find in Project Files...|~|Ctrl+Shift+F12
+-
+Project Browser...|~|F3
+Find in Sheet...|~|Ctrl+F
+Replace...|~|Ctrl+H
+Go to...|~|Ctrl+G
+Merge (Embedded) Graphs...|~|
+-
+Edit Mode|~|Ctrl+Alt+B
 "#,
         2 => r#"
 Project Explorer|toggle-explorer|Alt+1
@@ -374,6 +428,11 @@ Axis...|axis|
 -
 Function Plot...|!|
 "#,
+        17 => r#"
+Restructure Worksheet...|!|
+Unstack Columns...|!|
+Stack Columns...|!|
+"#,
         16 => r#"
 Quick Fit...|!|
 Statistics...|!|
@@ -384,7 +443,7 @@ Vertical Cursor...|!|
 "#,
         _ => "",
     };
-    parse_menu(source)
+    parse_menu(source, index==0 || index==1)
 }
 
 pub fn submenu_for(key:&str) -> Vec<MenuAction> {
@@ -398,6 +457,13 @@ Matrixbook|!|
 Function Plot|!|
 "#,
         "recent" => "No recent projects|!|",
+        "file-export" => "Export Graphs...|~|\nExport ASCII...|~|\nExport Worksheet...|~|",
+        "recent-exports" => "No recent exports|!|",
+        "recent-books" => "No recent books|!|",
+        "recent-graphs" => "No recent graphs|!|",
+        "recent-projects" => "No recent projects|!|",
+        "edit-copy" => "Copy|~|Ctrl+C\nCopy as HTML...|~|",
+        "edit-remove-operations" => "Selected Columns|~|\nEntire Sheet|~|",
         "data-import" => r#"
 Import Wizard...|!|Ctrl+3
 Single ASCII...|!|Ctrl+K
@@ -417,7 +483,7 @@ Area|new-graph|
         "stats-descriptive" => "Statistics on Columns...|!|\nStatistics on Rows...|!|",
         _ => "",
     };
-    parse_menu(source)
+    parse_menu(source, false)
 }
 
 #[cfg(test)]
@@ -430,6 +496,20 @@ mod tests {
         w.activate(2);
         assert!(w.menu_headers.iter().any(|h| h.title.as_str()=="Gadgets"));
         assert!(!w.menu_headers.iter().any(|h| h.title.as_str()=="Column"));
+    }
+
+    #[test] fn file_edit_match_reference() {
+        assert_eq!(headers_for("workbook").iter().map(|h| h.title.to_string()).collect::<Vec<_>>(),
+        vec!["File","Edit","View","Data","Plot","Column","Worksheet","Restructure",
+             "Analysis","Statistics","Format","Tools","Preferences","Connectivity","Window","Help"]);
+        let file=menu_for(0);
+        let edit=menu_for(1);
+        assert_eq!(file.first().unwrap().title.as_str(),"New");
+        assert!(file.iter().any(|e|e.title.as_str()=="Save Workbook As Analysis Template..."));
+        assert!(file.iter().any(|e|e.title.as_str()=="Recent Exports" && e.entry_kind.as_str()=="submenu"));
+        assert!(edit.iter().any(|e|e.title.as_str()=="Paste Link Transpose"));
+        assert!(edit.iter().any(|e|e.title.as_str()=="Edit Mode" && e.shortcut.as_str()=="Ctrl+Alt+B"));
+        assert!(file.len()>25 && edit.len()>30);
     }
 
     #[test] fn menu_rows_and_submenus() {
