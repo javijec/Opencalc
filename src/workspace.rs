@@ -20,7 +20,7 @@ fn doc(id: i32, name: &str, kind: &str, px: i32, py: i32, w: i32, h: i32, z: i32
 
 impl Workspace {
     pub fn demo() -> Self {
-        let rows = (1..=48).map(|n| {
+        let rows: Vec<SheetRow> = (1..=48).map(|n| {
             let x = n as f64 / 5.;
             let y = (-x / 5.).exp() * (x * 2.).sin();
             SheetRow { index: n, x: format!("{x:.2}").into(), y: format!("{y:.5}").into(), z: SharedString::default() }
