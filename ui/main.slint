@@ -79,12 +79,12 @@ component WorkspaceDocument inherits Rectangle {
         }
         Rectangle {
             x: parent.width - 80px; width: 26px; height: 28px;
-            Text {text: "—"; width: parent.width; height: parent.height; color: #29445b; horizontal-alignment: center; vertical-alignment: center;}
+            Text {text: "-"; width: parent.width; height: parent.height; color: #29445b; horizontal-alignment: center; vertical-alignment: center;}
             TouchArea {clicked => {root.minimized(root.doc.id);}}
         }
         Rectangle {
             x: parent.width - 53px; width: 26px; height: 28px;
-            Text {text: "□"; width: parent.width; height: parent.height; color: #29445b; horizontal-alignment: center; vertical-alignment: center;}
+            Text {text: "[]"; width: parent.width; height: parent.height; color: #29445b; horizontal-alignment: center; vertical-alignment: center;}
             TouchArea {clicked => {root.maximized(root.doc.id);}}
         }
         Rectangle {
@@ -107,8 +107,8 @@ component WorkspaceDocument inherits Rectangle {
                 height: 24px;
                 background: #e9ecf1;
                 for header[index] in ["", "A(X)", "B(Y)", "C(Y)", "D(Y)"]: Rectangle {
-                    x: index == 0 ? 0px : 44px + (index - 1) * 120px;
-                    width: index == 0 ? 44px : 120px;
+                    x: index == 0 ? 0px : 72px + (index - 1) * 120px;
+                    width: index == 0 ? 72px : 120px;
                     height: parent.height;
                     background: #e6e9ef;
                     border-width: 1px;
@@ -130,18 +130,18 @@ component WorkspaceDocument inherits Rectangle {
                 y: 24px;
                 width: parent.width;
                 height: parent.height - 49px;
-                viewport-width: 525px;
+                viewport-width: 553px;
                 viewport-height: 100px + root.rows.length * 24px;
                 // Label rows: a narrow header followed by blank metadata cells.
                 Rectangle {
                     x: 0px;
                     y: 0px;
-                    width: 525px;
+                    width: 553px;
                     height: 100px;
                     background: #fffdeb;
                     for title[index] in ["Long Name", "Units", "Comments", "F(x)="]: Rectangle {
                         y: index * 25px;
-                        width: 525px;
+                        width: 553px;
                         height: 25px;
                         background: #fffdeb;
                         Rectangle {
@@ -159,8 +159,8 @@ component WorkspaceDocument inherits Rectangle {
                             }
                         }
                         for col in 4: Rectangle {
-                            x: 72px + col*113px;
-                            width: 113px;
+                            x: 72px + col*120px;
+                            width: 120px;
                             height: parent.height;
                             background: #fffdeb;
                             border-width: 1px;
@@ -171,11 +171,11 @@ component WorkspaceDocument inherits Rectangle {
                 for row[index] in root.rows: Rectangle {
                     x: 0px;
                     y: 100px + index * 24px;
-                    width: 525px;
+                    width: 553px;
                     height: 24px;
                     background: #ffffff;
                     Rectangle {
-                        width: 44px;
+                        width: 72px;
                         height: parent.height;
                         background: #e9edf1;
                         border-width: 1px;
@@ -191,7 +191,7 @@ component WorkspaceDocument inherits Rectangle {
                         }
                     }
                     for column in 4: Rectangle {
-                        x: 44px + column * 120px;
+                        x: 72px + column * 120px;
                         width: 120px;
                         height: parent.height;
                         background: #ffffff;
@@ -207,6 +207,7 @@ component WorkspaceDocument inherits Rectangle {
                             font-size: 11px;
                             color: #27313b;
                             single-line: true;
+                            vertical-alignment: center;
                             edited => { root.cell-edited(index, column, self.text); }
                         }
                     }
@@ -298,13 +299,13 @@ export component OpenCalcWindow inherits Window {
             ClassicTool {symbol: "BK"; clicked => {root.command("new-book");}}
             ClassicTool {symbol: "NT"; clicked => {root.command("new-notes");}}
             ClassicTool {symbol: "GR"; clicked => {root.command("new-graph");}}
-            ClassicTool {symbol: "▱"; enabled: false;}
-            ClassicTool {symbol: "▣"; enabled: false;}
+            ClassicTool {symbol: "OP"; enabled: false;}
+            ClassicTool {symbol: "SV"; enabled: false;}
             Rectangle {width: 12px;}
-            ClassicTool {symbol: "✂"; enabled: false;}
-            ClassicTool {symbol: "▢"; enabled: false;}
-            ClassicTool {symbol: "↶"; enabled: false;}
-            ClassicTool {symbol: "↷"; enabled: false;}
+            ClassicTool {symbol: "CT"; enabled: false;}
+            ClassicTool {symbol: "CP"; enabled: false;}
+            ClassicTool {symbol: "UN"; enabled: false;}
+            ClassicTool {symbol: "RE"; enabled: false;}
             Rectangle {width: 12px;}
             ClassicTool {symbol: "PE"; clicked => {root.command("toggle-explorer");}}
             ClassicTool {symbol: "OM"; clicked => {root.command("toggle-manager");}}
@@ -328,10 +329,10 @@ export component OpenCalcWindow inherits Window {
             }
             ClassicTool {symbol: "3D"; enabled: false;}
             Rectangle {width: 14px;}
-            ClassicTool {symbol: "▨"; clicked => {root.command("tile");}}
-            ClassicTool {symbol: "▦"; clicked => {root.command("cascade");}}
+            ClassicTool {symbol: "TL"; clicked => {root.command("tile");}}
+            ClassicTool {symbol: "CS"; clicked => {root.command("cascade");}}
             ClassicTool {symbol: "T"; enabled: false;}
-            ClassicTool {symbol: "⊕"; enabled: false;}
+            ClassicTool {symbol: "+"; enabled: false;}
         }
     }
 
@@ -351,7 +352,7 @@ export component OpenCalcWindow inherits Window {
             }
             Rectangle {
                 y: 28px; width: parent.width; height: parent.height/2 - 29px; background: #ffffff;
-                Text {x: 9px; y: 10px; text: "▾ OpenCalc Project\n   ▾ Folder1"; font-size: 12px; color: #333f4b;}
+                Text {x: 9px; y: 10px; text: "v OpenCalc Project\n   > Folder1"; font-size: 12px; color: #333f4b;}
             }
             Rectangle {
                 y: parent.height/2; width: parent.width; height: parent.height/2; background: #ffffff;
@@ -359,7 +360,7 @@ export component OpenCalcWindow inherits Window {
                 for doc[index] in root.documents: Rectangle {
                     x: 3px; y: 29px + index*25px; width: parent.width - 6px; height: 24px;
                     background: doc.active ? #c5dff4 : (explorer-area.has-hover ? #eaf3ff : #ffffff);
-                    Text {x: 8px; width: parent.width - 16px; height: parent.height; text: (doc.kind == "graph" ? "▧ " : (doc.kind == "notes" ? "▤ " : "▦ ")) + doc.name; font-size: 12px; color: #2c3947; vertical-alignment: center;}
+                    Text {x: 8px; width: parent.width - 16px; height: parent.height; text: (doc.kind == "graph" ? "G " : (doc.kind == "notes" ? "N " : "B ")) + doc.name; font-size: 12px; color: #2c3947; vertical-alignment: center;}
                     explorer-area := TouchArea {clicked => {root.activate-document(doc.id);}}
                 }
             }
@@ -393,11 +394,11 @@ export component OpenCalcWindow inherits Window {
                 }
             }
             Rectangle {x: 1px; y: 28px; width: parent.width - 2px; height: parent.height/2 - 28px; background: #ffffff;
-                Text {x: 8px; y: 11px; width: parent.width - 16px; text: "▾ " + root.active-name + "\n   ▾ " + (root.active-kind == "graph" ? "Layer1" : "Sheet1"); font-size: 12px; color: #364350;}
+                Text {x: 8px; y: 11px; width: parent.width - 16px; text: "v " + root.active-name + "\n   > " + (root.active-kind == "graph" ? "Layer1" : "Sheet1"); font-size: 12px; color: #364350;}
             }
             Rectangle {x: 1px; y: parent.height/2; width: parent.width - 2px; height: parent.height/2; background: #ffffff;
                 Rectangle {height: 26px; width: parent.width; background: #d9e0e8; Text {x: 7px; width: parent.width - 12px; height: parent.height; text: "Apps"; font-size: 12px; font-weight: 600; vertical-alignment: center;}}
-                Text {x: 19px; y: 56px; text: "＋ Add Apps"; color: #5d7385; font-size: 12px;}
+                Text {x: 19px; y: 56px; text: "+ Add Apps"; color: #5d7385; font-size: 12px;}
             }
         }
         // Draggable dividers; the center workspace fills the remaining width.
