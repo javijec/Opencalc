@@ -23,3 +23,8 @@ No OriginLab resources are included; the interface is an independent implementat
 - Worksheet header, metadata bands, and data grid align on a consistent 525px viewport.
 - Cells are visually clipped and have single-line numeric editing; a fourth preview column is shown.
 - New workbook widths provide room for the wider worksheet.
+
+## UI refinement: visible labels and MDI resizing
+- Menu captions, worksheet labels, column headings, and MDI title text now use explicit offset and natural text metrics.
+- New bottom-right resize handles update the in-memory Rust document geometry; tests validate minimum sizes.
+- Continued development uses only original code and placeholder icons, not OriginLab assets.

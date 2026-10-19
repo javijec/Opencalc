@@ -86,5 +86,9 @@ fn main() -> Result<(),slint::PlatformError> {
             if let Some(ui)=weak.upgrade() {update_active(&ui,&state.borrow());}
         });
     }
+    {
+        let state = state.clone();
+        ui.on_resize_document(move |id,w,h| { state.borrow_mut().resize_document(id,w,h); });
+    }
     ui.run()
 }

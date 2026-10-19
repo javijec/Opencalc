@@ -121,6 +121,19 @@ impl Workspace {
         }
     }
 
+    pub fn resize_document(&mut self, id: i32, width: i32, height: i32) {
+        for i in 0..self.documents.row_count() {
+            if let Some(mut d) = self.documents.row_data(i) {
+                if d.id == id && !d.maximized && !d.minimized {
+                    d.w = width.clamp(350, 2400);
+                    d.h = height.clamp(240, 1800);
+                    self.documents.set_row_data(i,d);
+                    break;
+                }
+            }
+        }
+    }
+
     pub fn minimize(&mut self, id: i32) {
         for i in 0..self.documents.row_count() {
             if let Some(mut d)=self.documents.row_data(i) {
@@ -168,6 +181,18 @@ mod tests {
         w.close(w.active().unwrap().id);
         assert_eq!(w.documents.row_count(),2);
     }
+    #[test] fn resize_document_clamps() {
+        let mut w = Workspace::demo();
+        w.resize_document(1, 180, 190);
+        let book = w.documents.row_data(1).unwrap();
+        assert_eq!(book.w, 350);
+        assert_eq!(book.h, 240);
+        w.resize_document(1, 700, 500);
+        let book = w.documents.row_data(1).unwrap();
+        assert_eq!(book.w, 700);
+        assert_eq!(book.h, 500);
+    }
+
     #[test] fn maximize_restore_doc() {
         let mut w = Workspace::demo();
         w.toggle_maximize(1);
