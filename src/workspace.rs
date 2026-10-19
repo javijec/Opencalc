@@ -15,7 +15,7 @@ pub struct Workspace {
 }
 
 fn doc(id: i32, name: &str, kind: &str, px: i32, py: i32, w: i32, h: i32, z: i32, active: bool) -> DocumentInfo {
-    DocumentInfo { id, name: name.into(), kind: kind.into(), px, py, w, h, z, active, minimized: false }
+    DocumentInfo { id, name: name.into(), kind: kind.into(), px, py, w, h, z, active, minimized: false, maximized: false }
 }
 
 impl Workspace {
@@ -88,7 +88,7 @@ impl Workspace {
                 d.py=(i/cols) as i32*(610/rows as i32);
                 d.w=930/cols as i32;
                 d.h=610/rows as i32;
-                d.minimized=false;
+                d.minimized=false; d.maximized=false;
                 self.documents.set_row_data(i,d);
             }
         }
@@ -96,8 +96,27 @@ impl Workspace {
     pub fn cascade(&mut self) {
         for i in 0..self.documents.row_count() {
             if let Some(mut d)=self.documents.row_data(i) {
-                d.px=20+i as i32*30; d.py=20+i as i32*30; d.minimized=false;
+                d.px=20+i as i32*30; d.py=20+i as i32*30; d.minimized=false; d.maximized=false;
                 self.documents.set_row_data(i,d);
+            }
+        }
+    }
+
+    pub fn toggle_maximize(&mut self, id: i32) {
+        let was_maximized = (0..self.documents.row_count())
+            .filter_map(|i| self.documents.row_data(i))
+            .find(|d| d.id == id)
+            .map(|d| d.maximized);
+        let Some(was_maximized) = was_maximized else { return; };
+        self.activate(id);
+        for i in 0..self.documents.row_count() {
+            if let Some(mut d) = self.documents.row_data(i) {
+                if d.id == id {
+                    d.maximized = !was_maximized;
+                    d.minimized = false;
+                    self.documents.set_row_data(i, d);
+                    break;
+                }
             }
         }
     }
@@ -132,7 +151,7 @@ pub fn menu_for(index: i32) -> Vec<MenuAction> {
         8 => &[("Descriptive Statistics","stats",false)],
         9 => &[("Axis...","axis",true),("Plot Details...","plot-details",true)],
         10 => &[("Options...","options",false)],
-        11 => &[("Cascade","cascade",true),("Tile","tile",true)],
+        11 => &[("Maximize / Restore Application","maximize-app",true),("Maximize / Restore Document","maximize-doc",true),("Cascade","cascade",true),("Tile","tile",true)],
         12 => &[("About OpenCalc","about",true)],
         _ => &[],
     };
@@ -149,6 +168,14 @@ mod tests {
         w.close(w.active().unwrap().id);
         assert_eq!(w.documents.row_count(),2);
     }
+    #[test] fn maximize_restore_doc() {
+        let mut w = Workspace::demo();
+        w.toggle_maximize(1);
+        assert!(w.active().unwrap().maximized);
+        w.toggle_maximize(1);
+        assert!(!w.active().unwrap().maximized);
+    }
+
     #[test] fn edit() {
         let mut w=Workspace::demo();
         w.edit_cell(0,1,"42".into());
