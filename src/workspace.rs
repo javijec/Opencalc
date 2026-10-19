@@ -228,6 +228,9 @@ fn parse_menu(source: &str) -> Vec<MenuAction> {
             title: if separator { "".into() } else {title.into()},
             command: if enabled && submenu.is_empty() {cmd.into()} else {"".into()},
             enabled,
+            checked: matches!(title,
+                "Status Bar" | "Mini Toolbars" | "Apps" | "Actively Update Plots" |
+                "Snap Windows" | "Use Online Help" | "1 Book1"),
             entry_kind: kind.into(),
             shortcut: shortcut.into(),
             submenu: submenu.into(),
@@ -237,6 +240,22 @@ fn parse_menu(source: &str) -> Vec<MenuAction> {
         top+=height;
         action
     }).collect()
+}
+
+// Enabled View-panel commands reflect the actual application visibility.
+pub fn menu_with_view_state(index: i32, explorer: bool, manager: bool, results: bool) -> Vec<MenuAction> {
+    let mut entries=menu_for(index);
+    if index==2 {
+        for entry in &mut entries {
+            match entry.title.as_str() {
+                "Project Explorer" => entry.checked=explorer,
+                "Object Manager" => entry.checked=manager,
+                "Results Log" => entry.checked=results,
+                _ => {}
+            }
+        }
+    }
+    entries
 }
 
 pub fn menu_height(entries: &[MenuAction]) -> i32 {
@@ -325,25 +344,59 @@ Merge (Embedded) Graphs...|~|
 Edit Mode|~|Ctrl+Alt+B
 "#,
         2 => r#"
+Toolbars...|!|Ctrl+T
+Hide Toolbars|!|Ctrl+Alt+R
+Reset Workspace|!|
+-
+Status Bar|!|
+Mini Toolbars|!|Ctrl+Shift+T
+-
+Formula Bar|!|Ctrl+Alt+F
+Highlight Formula/Linked Cells|!|Ctrl+E
+Show Formulas|!|Ctrl+Grave
+-
+Command Window|!|Alt+3
+Code Builder|!|Alt+4
+-
+Apps|!|Alt+9
 Project Explorer|toggle-explorer|Alt+1
 Object Manager|toggle-manager|Alt+8
+View Windows|@view-windows|
+-
 Results Log|toggle-results|Alt+2
-Command Window|!|Alt+3
+View Mode|@view-mode|
 -
-Toolbars...|!|Ctrl+T
-Status Bar|!|
+Messages Log|!|Alt+6
+Smart Hint Log|!|Alt+7
 -
-Show Grid|!|
+Actively Update Plots|!|
+-
+Arrange Graphs|!|
+Page Break Preview Lines|!|
+Unfreeze/Freeze Panes|!|Ctrl+Shift+F
+Column List View|!|Ctrl+W
 "#,
         3 => r#"
-Import from File|@data-import|
-Connect to File|!|
-Re-import Directly|!|Ctrl+4
+Connect to File|@connect-file|
+Connect to Cloud...|!|
+Connect to Web...|!|
+Connect to Database|@connect-db|
 -
-Sort Worksheet|!|
-Filter|!|
+Connect Multiple Files...|!|
 -
-Recalculate|!|
+Clone Import...|!|
+Re-Import Directly|!|Ctrl+4
+Re-Import...|!|
+Import All Connected Data|!|
+-
+Import From File|@data-import|
+Show Select Filter dialog|!|
+-
+Define Name...|!|Ctrl+L
+Name Manager...|!|Ctrl+F3
+-
+Recent Imports|!|Ctrl+\ Ctrl+I
+Recent Data Imports|@recent-data-imports|
 "#,
         4 => r#"
 Basic 2D|@plot-2d|
@@ -355,90 +408,229 @@ Plot Setup...|!|
 Template Library...|!|
 "#,
         5 => r#"
-Set Column Values...|!|
-Add New Columns|!|
-Move Columns|!|
+Set As|@column-set-as|
+Set as Categorical|!|
 -
-Set as X|!|
-Set as Y|!|
-Set as Z|!|
+Set Column Values...|!|Ctrl+Q
+Set Multiple Columns Values...|!|Ctrl+Shift+Q
 -
-Column Properties...|!|
+Fill with User Formula|@column-fill-formula|
+Fill Column With|@column-fill|
+-
+Flash Fill|!|Ctrl+Shift+E
+Smart Formula|!|Ctrl+Shift+Enter
+-
+Set Sampling Interval...|!|
+Show X Column...|!|
+-
+Add New Columns...|!|Ctrl+Alt+D
+Select Columns...|!|
+-
+Filter|@column-filter|
+Mask|@column-mask|
+Mask Cells by Condition...|!|
+-
+Text to Columns...|!|
+Reverse Order|!|
+-
+Hide/Unhide Columns|@column-hide|
+Move Columns|@column-move|
+Swap Columns...|!|
+-
+Slide Show of Dependent Graphs|!|
+Add or Update Sparklines...|!|
 "#,
         6 => r#"
-Add New Sheets|!|
-Duplicate Worksheet|!|
+Sort Range|@worksheet-sort-range|
+Sort Columns|@worksheet-sort-columns|
+Sort Worksheet|@worksheet-sort|
+Sort Columns by Label...|!|
 -
+Clear Worksheet...|!|
+-
+Worksheet Script...|!|
 Worksheet Query...|!|
-Unstack Columns...|!|
-Pivot Table...|!|
 -
-Worksheet Properties...|!|
+Copy Columns to...|!|
+Convert to Mirror Columns...|!|
+Create Mirror Columns from Similar Sheets...|!|
+-
+Reduce to Evenly Spaced X...|!|
+Reduce Duplicate X Data...|!|
+Reduce by Group...|!|
+Remove/Combine Duplicated Rows...|!|
+Reduce Columns...|!|
+Reduce Rows...|!|
+-
+Convert to XYZ...|!|
+Convert to Matrix|@worksheet-matrix|
+Conditional Formatting|@worksheet-conditional|
+-
+Most Recently Used Items|!|
 "#,
         7 => r#"
+Pause Auto Recalculate|!|Ctrl+0
+-
 Mathematics|@analysis-math|
 Fitting|@analysis-fit|
-Peaks and Baseline|!|
 Signal Processing|@analysis-signal|
+Peaks and Baseline|@analysis-peaks|
 -
-Linear Fit...|!|
-Nonlinear Curve Fit...|!|
+Predictive Modeling Advisor...|!|
+-
+1 Smooth: <default>...|!|
+2 Trace Interpolation: <Last used>...|!|
+3 Trace Interpolation: <default>...|!|
 "#,
         8 => r#"
-Descriptive Statistics|@stats-descriptive|
-Hypothesis Testing|!|
-ANOVA|!|
-Regression|!|
+Stats Advisor...|!|
 -
-Statistics on Columns...|!|
+Descriptive Statistics|@stats-descriptive|
+Hypothesis Testing|@stats-hypothesis|
+Regression|@stats-regression|
+ANOVA|@stats-anova|
+Nonparametric Tests|@stats-nonparametric|
+Survival Analysis|@stats-survival|
+Multivariate Analysis|@stats-multivariate|
+Power and Sample Size|@stats-power|
+Quality Improvement|@stats-quality|
+Time Series|@stats-time-series|
+-
+ROC Curve...|!|
+-
+Most Recently Used Items|!|
 "#,
         9 => r#"
-Axis...|axis|
-Plot Details...|plot-details|
+Workbook...|!|Alt+Enter
+Worksheet...|!|F4
+Column...|!|
+Cell...|!|
 -
-Page...|!|
-Layer...|!|
-Theme Organizer...|!|
+Snap to Grid|!|
+Merge cells|!|Ctrl+R
+Object Properties...|!|
 "#,
         10 => r#"
+App Center...|!|F10
+Template Center...|!|
+-
 Fitting Function Builder...|!|F8
 Fitting Function Organizer...|!|F9
+Search Functions...|!|
 -
-Code Builder...|!|
-Apps...|!|
-Customize...|!|
+Protection|@tools-protection|
+Package Manager...|!|
+Virtual Matrix Manager...|!|
+-
+X-Function Builder...|!|
+X-Function Script Samples...|!|
+-
+Copy Origin Sub-VI to LabVIEW vi.lib\addons...|!|
+-
+LaTeX Extensions...|!|
+-
+Digitizer...|!|
+Video Builder...|!|
 "#,
         11 => r#"
 Cascade|cascade|
 Tile Horizontally|tile|
 Tile Vertically|tile|
+Arrange Icons|!|
 -
-Maximize / Restore Document|maximize-doc|
-Maximize / Restore Application|maximize-app|
+Arrange Windows...|!|
+Undo Positioning (minimize, drag out etc)|!|Ctrl+Shift+Z
+Snap Windows|!|Ctrl+F12
 -
-Close Window|close-active|Ctrl+W
+Float Windows|@window-float|
+Retract Floating Windows|!|Ctrl+Shift+F9
+Float Active Window|!|Ctrl+F9
+-
+Hide All Windows|!|
+Return to Last Window|!|Ctrl+Alt+Z
+-
+Seesaw|!|Ctrl+Alt+X
+Remove Shortcuts|!|Alt+F8
+-
+Refresh|!|F5
+Duplicate|!|Ctrl+\ Ctrl+D
+Split|!|
+-
+Properties...|!|Alt+Enter
+-
+Command Window|!|Alt+3
+Script Window|!|Shift+Alt+3
+-
+Folders|@window-folders|
+-
+1 Book1|!|
 "#,
         12 => r#"
-Origin Help (reference)|!|F1
-Learning Center...|!|
-App Center...|!|F10
+Use Online Help|!|
+Origin|@help-origin|
+Programming|@help-programming|
 -
-About OpenCalc|about|
+Startup Dialog...|!|Ctrl+F8
+Learning Center...|!|F11
+Training Videos|@help-videos|
+Other Resources|@help-resources|
+-
+Open Folder|@help-open-folder|
+-
+Get Help Files/Check for Updates...|!|
+Register on-line...|!|
+-
+Send Feedback...|!|
+Invite a colleague to try Origin...|!|
+-
+Activate License...|!|
+Deactivate License...|!|
+Change Language...|!|
+-
+Reactivate All Hints|!|
+Reactivate Reminder Messages|!|
+-
+About Origin...|!|
 "#,
         13 => r#"
 Options...|!|Ctrl+U
-Theme Organizer...|!|F7
+Graph Options...|!|
+System Variables...|!|
+3D OpenGL Settings...|!|
+-
+Dark Mode|!|
 -
 Custom Menu Organizer...|!|
-System Variables...|!|
+Key Chords...|!|Ctrl+Alt+K
+GUI Mode|@prefs-gui|
+Customize Floating Window Menus...|!|
 -
-Reset Workspace...|!|
+Import Filters Manager...|!|
+Theme Organizer...|!|F7
+-
+Color Manager...|!|Ctrl+Shift+O
+Report Style...|!|
+Text Styles Manager...|!|
+Special Default Fonts...|!|
+-
+Set Group Folder Location...|!|
+Group Folder Manager...|!|
+Transfer User Files...|!|
+-
+Protect Sheet Options...|!|
 "#,
         14 => r#"
-Data Connector...|!|
-Manage Connectors...|!|
+MATLAB Console...|!|
+R Console...|!|
+Rserve Console...|!|
+Mathematica Link...|!|
 -
-Database Query...|!|
+Python Console...|!|Ctrl+Shift+P
+New untitled.py...|!|
+Open Default Python Functions...|!|
+Open examples.py...|!|
+Open...|!|
+Python Packages...|!|
 "#,
         15 => r#"
 Text...|!|
@@ -448,9 +640,27 @@ Axis...|axis|
 Function Plot...|!|
 "#,
         17 => r#"
-Restructure Worksheet...|!|
-Unstack Columns...|!|
+Join Worksheets by Label...|!|
+Join Two Sheets by Column...|!|
+Join Multiple Sheets by Column...|!|
+-
+Append Worksheet...|!|
+Stack Worksheets...|!|
+-
+Split Columns...|!|
+Split Worksheet...|!|
+Split Workbooks...|!|
+-
+Pivot Table...|!|
 Stack Columns...|!|
+Unstack Columns...|!|
+-
+Time Series Pivot...|!|
+Unstack by Time Interval...|!|
+-
+Transpose...|!|
+-
+Most Recently Used Items|!|
 "#,
         16 => r#"
 Quick Fit...|!|
@@ -552,6 +762,42 @@ mod tests {
         assert!(file.iter().find(|e|e.title.as_str()=="New").unwrap().enabled);
         let edit=menu_for(1);
         assert!(edit.iter().filter(|e|e.entry_kind.as_str()!="separator").all(|e|!e.enabled));
+    }
+
+    #[test] fn supplied_dropdowns_are_present_and_disabled_if_unimplemented() {
+        let cases = [
+          (2, "Mini Toolbars", "View Windows"), (3, "Connect to File", "Name Manager..."),
+          (5, "Set Column Values...", "Mask Cells by Condition..."),
+          (6, "Sort Worksheet", "Conditional Formatting"),
+          (17, "Join Worksheets by Label...", "Transpose..."),
+          (7, "Pause Auto Recalculate", "Signal Processing"),
+          (8, "Stats Advisor...", "ROC Curve..."),
+          (9, "Workbook...", "Merge cells"),
+          (10, "App Center...", "LaTeX Extensions..."),
+          (13, "Dark Mode", "Protect Sheet Options..."),
+          (14, "MATLAB Console...", "Python Packages..."),
+          (11, "Cascade", "Snap Windows"),
+          (12, "Use Online Help", "Reactivate Reminder Messages")
+        ];
+        for (id, first, last) in cases {
+            let entries=menu_for(id);
+            assert_eq!(entries.first().unwrap().title.as_str(), first);
+            assert!(entries.iter().any(|e|e.title.as_str()==last), "missing {last} in {id}");
+            for entry in entries {
+                if entry.enabled {
+                    assert!(
+                      matches!(entry.command.as_str(),"cascade"|"tile"|"toggle-explorer"|"toggle-manager"|"toggle-results")
+                      || entry.entry_kind.as_str()=="submenu",
+                      "unexpected active action {} in {}",
+                      entry.title, id
+                    );
+                }
+            }
+        }
+        let state=menu_with_view_state(2,false,true,true);
+        assert!(!state.iter().find(|e|e.title.as_str()=="Project Explorer").unwrap().checked);
+        assert!(state.iter().find(|e|e.title.as_str()=="Object Manager").unwrap().checked);
+        assert!(state.iter().find(|e|e.title.as_str()=="Results Log").unwrap().checked);
     }
 
     #[test] fn file_edit_match_reference() {

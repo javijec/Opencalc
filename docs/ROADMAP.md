@@ -50,3 +50,10 @@ No OriginLab resources are included; the interface is an independent implementat
 - Submenus without implemented actions are grey and cannot be opened. The File > New and Plot > Basic 2D submenus remain available because they create demonstration documents.
 - Removed the fake "not implemented" command dialog; nothing is invoked from grey menu entries.
 - Added tests scanning all menu definitions and submenu entries for unimplemented commands.
+
+## Full menu bar reference (13 screenshots, 2026b Learning Edition)
+- Recreated the user-supplied View, Data, Column, Worksheet, Restructure, Analysis, Statistics, Format, Tools, Preferences, Connectivity, Window and Help dropdowns: visible item sequence, separators, shortcuts, and submenu indicators.
+- Plot remains provisional pending its reference screenshot. File/Edit were implemented from previous screenshots.
+- Unsupported commands and submenus remain grey and inert, consistent with the user's request.
+- Added checkmark visual states, with dynamic Project Explorer / Object Manager / Results Log visibility when opening View.
+- Menu width adapts to longer captions. Exact pixel matching and interaction are still subject to manual Windows screenshot comparison.

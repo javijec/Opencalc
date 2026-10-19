@@ -20,6 +20,16 @@ export component OriginMenuBar inherits Rectangle {
     in property <int> popup-height: 0;
     in property <length> available-height: 700px;
     in property <int> submenu-height: 0;
+    in property <length> popup-width: root.active-menu == 0 ? 470px :
+        root.active-menu == 1 ? 540px :
+        root.active-menu == 2 ? 345px :
+        root.active-menu == 3 ? 350px :
+        root.active-menu == 5 ? 365px :
+        root.active-menu == 6 ? 385px :
+        root.active-menu == 7 ? 360px :
+        root.active-menu == 10 ? 370px :
+        root.active-menu == 11 ? 410px :
+        root.active-menu == 13 ? 360px : 320px;
     in-out property <length> popup-x: 0px;
     in-out property <length> submenu-y: 0px;
     callback menu-selected(int);
@@ -51,9 +61,9 @@ export component OriginMenuBar inherits Rectangle {
     }
 
     if root.active-menu >= 0: Rectangle {
-        x: min(root.popup-x, root.width - (root.active-menu == 0 ? 474px : (root.active-menu == 1 ? 544px : 324px)));
+        x: max(0px, min(root.popup-x, root.width - root.popup-width - 4px));
         y: 27px;
-        width: root.active-menu == 0 ? 470px : (root.active-menu == 1 ? 540px : 320px);
+        width: root.popup-width;
         height: min(root.popup-height * 1px + 7px, root.available-height - 37px);
         z: 50;
         background: #ffffff;
@@ -81,6 +91,17 @@ export component OriginMenuBar inherits Rectangle {
                 x: 31px; y: 4px;
                 width: parent.width - 38px; height: 1px;
                 background: #dbdbdb;
+            }
+            if action.checked: Rectangle {
+                x: 7px; y: 4px; width: 18px; height: 18px;
+                background: action.enabled ? #e1f1ff : #f4f4f4;
+                border-width: 1px;
+                border-color: action.enabled ? #94c1e5 : #d9d9d9;
+                Text {
+                    x: 3px; y: 1px; text: "✓";
+                    font-size: 12px;
+                    color: action.enabled ? #195c95 : #999999;
+                }
             }
             if action.entry-kind != "separator": Text {
                 x: 35px; y: 5px;
@@ -122,7 +143,7 @@ export component OriginMenuBar inherits Rectangle {
     }
 
     if root.active-menu >= 0 && root.active-submenu != "": Rectangle {
-        x: min(root.popup-x + (root.active-menu == 0 ? 468px : (root.active-menu == 1 ? 538px : 318px)), root.width - 260px);
+        x: max(0px, min(root.popup-x + root.popup-width - 2px, root.width - 260px));
         y: min(root.submenu-y, root.available-height - root.submenu-height * 1px - 12px);
         width: 252px;
         height: root.submenu-height * 1px + 7px;

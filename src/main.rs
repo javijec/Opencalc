@@ -2,7 +2,7 @@
 mod workspace;
 use slint::{ComponentHandle, ModelRc, SharedString};
 use std::{cell::RefCell,rc::Rc};
-use workspace::{menu_for, menu_height, submenu_for, Workspace};
+use workspace::{menu_for, menu_with_view_state, menu_height, submenu_for, Workspace};
 slint::include_modules!();
 
 fn update_active(ui:&OpenCalcWindow, state:&Workspace) {
@@ -30,8 +30,9 @@ fn main() -> Result<(),slint::PlatformError> {
     {
         let state=state.clone(); let weak=ui.as_weak();
         ui.on_menu_selected(move |index| {
-            let items=menu_for(index);
-            if let Some(ui)=weak.upgrade() {
+            let Some(ui)=weak.upgrade() else {return};
+            let items=menu_with_view_state(index, ui.get_show_explorer(), ui.get_show_manager(), ui.get_show_results());
+            {
                 ui.set_menu_height(menu_height(&items));
                 ui.set_submenu_height(0);
             }
