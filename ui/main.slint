@@ -29,15 +29,18 @@ component WorkspaceDocument inherits Rectangle {
     in property <[SheetRow]> rows;
     in-out property <length> offset-x: 0px;
     in-out property <length> offset-y: 0px;
+    in property <length> mdi-width: 960px;
+    in property <length> mdi-height: 600px;
     callback activated(int);
     callback closed(int);
     callback minimized(int);
+    callback maximized(int);
     callback cell-edited(int,int,string);
 
-    x: root.doc.px * 1px + root.offset-x;
-    y: root.doc.py * 1px + root.offset-y;
-    width: root.doc.w * 1px;
-    height: root.doc.minimized ? 29px : root.doc.h * 1px;
+    x: root.doc.maximized ? 0px : root.doc.px * 1px + root.offset-x;
+    y: root.doc.maximized ? 0px : root.doc.py * 1px + root.offset-y;
+    width: root.doc.maximized ? root.mdi-width : root.doc.w * 1px;
+    height: root.doc.minimized ? 29px : (root.doc.maximized ? root.mdi-height : root.doc.h * 1px);
     z: root.doc.z;
     background: #f8f8f8;
     border-width: 1px;
@@ -53,12 +56,25 @@ component WorkspaceDocument inherits Rectangle {
             font-size: 12px; color: #19344c; vertical-alignment: center;
         }
         drag := TouchArea {
+            property <length> initial-x: 0px;
+            property <length> initial-y: 0px;
+            mouse-cursor: self.pressed ? MouseCursor.grabbing : MouseCursor.grab;
             width: parent.width - 83px;
             height: parent.height;
             clicked => { root.activated(root.doc.id); }
+            double-clicked => { root.maximized(root.doc.id); }
+            pointer-event(event) => {
+                if event.button == PointerEventButton.left && event.kind == PointerEventKind.down {
+                    self.initial-x = root.offset-x;
+                    self.initial-y = root.offset-y;
+                    root.activated(root.doc.id);
+                }
+            }
             moved => {
-                root.offset-x = root.offset-x + self.mouse-x - self.pressed-x;
-                root.offset-y = root.offset-y + self.mouse-y - self.pressed-y;
+                if !root.doc.maximized {
+                    root.offset-x = self.initial-x + self.mouse-x - self.pressed-x;
+                    root.offset-y = self.initial-y + self.mouse-y - self.pressed-y;
+                }
             }
         }
         Rectangle {
@@ -69,7 +85,7 @@ component WorkspaceDocument inherits Rectangle {
         Rectangle {
             x: parent.width - 53px; width: 26px; height: 28px;
             Text {text: "□"; color: #29445b; horizontal-alignment: center; vertical-alignment: center;}
-            TouchArea {clicked => {root.activated(root.doc.id);}}
+            TouchArea {clicked => {root.maximized(root.doc.id);}}
         }
         Rectangle {
             x: parent.width - 27px; width: 26px; height: 28px;
@@ -187,6 +203,7 @@ export component OpenCalcWindow inherits Window {
     callback activate-document(int);
     callback close-document(int);
     callback minimize-document(int);
+    callback maximize-document(int);
     callback cell-edited(int,int,string);
 
     Rectangle {
@@ -285,9 +302,12 @@ export component OpenCalcWindow inherits Window {
             for doc in root.documents: WorkspaceDocument {
                 doc: doc;
                 rows: root.rows;
+                mdi-width: parent.width;
+                mdi-height: parent.height;
                 activated(id) => {root.activate-document(id);}
                 closed(id) => {root.close-document(id);}
                 minimized(id) => {root.minimize-document(id);}
+                maximized(id) => {root.maximize-document(id);}
                 cell-edited(r,c,value) => {root.cell-edited(r,c,value);}
             }
         }
