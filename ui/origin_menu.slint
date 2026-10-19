@@ -1,4 +1,5 @@
-import { MenuHeader, MenuAction } from "types.slint";
+import { MenuHeader, MenuAction, PlotTile } from "types.slint";
+import { OriginPlotGallery } from "plot_gallery.slint";
 import { ScrollView } from "std-widgets.slint";
 
 component OriginMenuCaption inherits Rectangle {
@@ -15,6 +16,10 @@ export component OriginMenuBar inherits Rectangle {
     in property <[MenuHeader]> headers;
     in property <[MenuAction]> actions;
     in property <[MenuAction]> submenu-actions;
+    in property <[PlotTile]> plot-tiles;
+    in property <int> plot-content-height: 150;
+    in-out property <int> selected-plot-category: 0;
+    callback plot-category-selected(int);
     in-out property <int> active-menu: -1;
     in-out property <string> active-submenu: "";
     in property <int> popup-height: 0;
@@ -60,7 +65,19 @@ export component OriginMenuBar inherits Rectangle {
         }
     }
 
-    if root.active-menu >= 0: Rectangle {
+    if root.active-menu == 4: OriginPlotGallery {
+        x: max(7px, min(root.popup-x - 205px, root.width - min(976px, root.width - 14px) - 7px));
+        y: 27px;
+        width: min(976px, root.width - 14px);
+        height: min(560px, root.available-height - 38px);
+        z: 55;
+        tiles: root.plot-tiles;
+        content-height: root.plot-content-height;
+        selected-category <=> root.selected-plot-category;
+        category-selected(index) => { root.plot-category-selected(index); }
+    }
+
+    if root.active-menu >= 0 && root.active-menu != 4: Rectangle {
         x: max(0px, min(root.popup-x, root.width - root.popup-width - 4px));
         y: 27px;
         width: root.popup-width;

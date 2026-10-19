@@ -57,3 +57,11 @@ No OriginLab resources are included; the interface is an independent implementat
 - Unsupported commands and submenus remain grey and inert, consistent with the user's request.
 - Added checkmark visual states, with dynamic Project Explorer / Object Manager / Results Log visibility when opening View.
 - Menu width adapts to longer captions. Exact pixel matching and interaction are still subject to manual Windows screenshot comparison.
+
+## Plot Gallery (OriginPro 2026b screenshot set)
+- [x] Plot menu is now a distinct two-pane gallery, not an ordinary textual dropdown.
+- [x] 13 selectable categories with template grids, 253 transcribed template labels from user screenshots.
+- [x] Responsive geometry, vertical scrolling, left sidebar highlighting, Graph Maker/Template Library/Template Center placeholders.
+- [x] 16 original scientifically styled SVG miniature icons: no OriginLab proprietary artwork copied.
+- [x] Plot templates remain grey and inert because the scientific plotting engine is not yet implemented.
+- [ ] Pixel-perfect iconography per template and hover/tooltip behavior; verify against screenshots on Windows.

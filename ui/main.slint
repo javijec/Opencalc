@@ -1,4 +1,4 @@
-import { DocumentInfo, SheetRow, MenuHeader, MenuAction } from "types.slint";
+import { DocumentInfo, SheetRow, MenuHeader, MenuAction, PlotTile } from "types.slint";
 import { OriginMenuBar } from "origin_menu.slint";
 import { ScrollView } from "std-widgets.slint";
 
@@ -300,6 +300,9 @@ export component OpenCalcWindow inherits Window {
     in property <[MenuAction]> menu-items;
     in property <[MenuAction]> submenu-items;
     in property <[MenuHeader]> menu-headers;
+    in property <[PlotTile]> plot-tiles;
+    in-out property <int> plot-content-height: 150;
+    in-out property <int> selected-plot-category: 0;
     in-out property <int> menu-height: 0;
     in-out property <int> submenu-height: 0;
     in property <string> active-name: "Book1";
@@ -315,6 +318,7 @@ export component OpenCalcWindow inherits Window {
 
     callback menu-selected(int);
     callback submenu-selected(string);
+    callback plot-category-selected(int);
     callback command(string);
     callback activate-document(int);
     callback close-document(int);
@@ -333,12 +337,16 @@ export component OpenCalcWindow inherits Window {
         headers: root.menu-headers;
         actions: root.menu-items;
         submenu-actions: root.submenu-items;
+        plot-tiles: root.plot-tiles;
+        plot-content-height: root.plot-content-height;
+        selected-plot-category <=> root.selected-plot-category;
         popup-height: root.menu-height;
         available-height: root.height;
         submenu-height: root.submenu-height;
         active-menu <=> root.active-menu;
         menu-selected(index) => { root.menu-selected(index); }
         submenu-selected(name) => { root.submenu-selected(name); }
+        plot-category-selected(index) => { root.plot-category-selected(index); }
         command(action) => { root.command(action); }
     }
     Rectangle {

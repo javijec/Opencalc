@@ -2,7 +2,7 @@
 mod workspace;
 use slint::{ComponentHandle, ModelRc, SharedString};
 use std::{cell::RefCell,rc::Rc};
-use workspace::{menu_with_view_state, menu_height, submenu_for, Workspace};
+use workspace::{menu_with_view_state, menu_height, submenu_for, plot_tiles_for, plot_content_height, Workspace};
 slint::include_modules!();
 
 fn update_active(ui:&OpenCalcWindow, state:&Workspace) {
@@ -25,12 +25,19 @@ fn main() -> Result<(),slint::PlatformError> {
         ui.set_menu_items(ModelRc::from(s.menu_items.clone()));
         ui.set_submenu_items(ModelRc::from(s.submenu_items.clone()));
         ui.set_menu_headers(ModelRc::from(s.menu_headers.clone()));
+        ui.set_plot_tiles(ModelRc::from(std::rc::Rc::new(slint::VecModel::from(plot_tiles_for(0)))));
+        ui.set_plot_content_height(plot_content_height(0));
         update_active(&ui,&s);
     }
     {
         let state=state.clone(); let weak=ui.as_weak();
         ui.on_menu_selected(move |index| {
             let Some(ui)=weak.upgrade() else {return};
+            if index==4 {
+                ui.set_selected_plot_category(0);
+                ui.set_plot_tiles(ModelRc::from(std::rc::Rc::new(slint::VecModel::from(plot_tiles_for(0)))));
+                ui.set_plot_content_height(plot_content_height(0));
+            }
             let items=menu_with_view_state(index, ui.get_show_explorer(), ui.get_show_manager(), ui.get_show_results());
             {
                 ui.set_menu_height(menu_height(&items));
@@ -39,6 +46,15 @@ fn main() -> Result<(),slint::PlatformError> {
             let s=state.borrow();
             s.menu_items.set_vec(items);
             s.submenu_items.set_vec(Vec::new());
+        });
+    }
+    {
+        let weak=ui.as_weak();
+        ui.on_plot_category_selected(move |index| {
+            if let Some(ui)=weak.upgrade() {
+                ui.set_plot_tiles(ModelRc::from(std::rc::Rc::new(slint::VecModel::from(plot_tiles_for(index)))));
+                ui.set_plot_content_height(plot_content_height(index));
+            }
         });
     }
     {
