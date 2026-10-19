@@ -71,7 +71,6 @@ fn main() -> Result<(),slint::PlatformError> {
                 "axis" => ui.set_dialog_title("Axis".into()),
                 "plot-details" => ui.set_dialog_title("Plot Details".into()),
                 "about" => ui.set_dialog_title("About OpenCalc".into()),
-                "preview-only" => ui.set_dialog_title("This command is not implemented yet".into()),
                 "exit" => {let _=ui.hide();},
                 _ => {}
             }

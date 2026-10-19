@@ -191,9 +191,24 @@ pub fn headers_for(kind: &str) -> Vec<MenuHeader> {
     }).collect()
 }
 
-// Each row: label|command|shortcut. "!" means visually present but unavailable;
-// "@name" opens a submenu. A single dash inserts a Windows-style separator.
-fn parse_menu(source: &str, classic: bool) -> Vec<MenuAction> {
+// Only implemented actions can be enabled. Unknown or UI-only commands are grey
+// and non-interactive, even if a menu definition accidentally labels them active.
+fn working_command(command: &str) -> bool {
+    matches!(command,
+        "new-book" | "new-graph" | "new-notes" |
+        "close-active" | "exit" |
+        "toggle-explorer" | "toggle-manager" | "toggle-results" |
+        "cascade" | "tile" | "maximize-doc" | "maximize-app")
+}
+
+// A submenu may be opened only if it contains a working action.
+fn working_submenu(key: &str) -> bool {
+    matches!(key, "file-new" | "plot-2d")
+}
+
+// Each row: label|command|shortcut. "!" and "~" are unavailable.
+// "@name" opens a submenu, if implemented. A dash inserts a separator.
+fn parse_menu(source: &str) -> Vec<MenuAction> {
     let mut top=0;
     source.lines().map(str::trim).filter(|line| !line.is_empty()).map(|line| {
         let (title,cmd,shortcut) = if line=="-" {("-","","")} else {
@@ -203,12 +218,16 @@ fn parse_menu(source: &str, classic: bool) -> Vec<MenuAction> {
         let separator=title=="-";
         let submenu=cmd.strip_prefix('@').unwrap_or("");
         let kind=if separator {"separator"} else if !submenu.is_empty() {"submenu"} else {"item"};
-        let height=if separator {9} else if classic {37} else {27};
+        let height=if separator {9} else {27};
+        let enabled = !separator && if submenu.is_empty() {
+            working_command(cmd)
+        } else {
+            working_submenu(submenu)
+        };
         let action=MenuAction {
             title: if separator { "".into() } else {title.into()},
-            command: if separator || !submenu.is_empty() || cmd=="!" || cmd.is_empty() {"".into()}
-                     else if cmd=="~" {"preview-only".into()} else {cmd.into()},
-            enabled: !separator && cmd!="!" && !cmd.is_empty(),
+            command: if enabled && submenu.is_empty() {cmd.into()} else {"".into()},
+            enabled,
             entry_kind: kind.into(),
             shortcut: shortcut.into(),
             submenu: submenu.into(),
@@ -227,7 +246,7 @@ pub fn menu_height(entries: &[MenuAction]) -> i32 {
 pub fn menu_for(index:i32) -> Vec<MenuAction> {
     let source = match index {
         // OriginPro 2026b Learning Edition File/Edit menu screenshots.
-        // "~" = visually enabled preview-only action; "!" = disabled as in reference.
+        // "~" and "!" are both displayed as disabled until implemented.
         0 => r#"
 New|@file-new|
 Sample Projects...|~|
@@ -443,7 +462,7 @@ Vertical Cursor...|!|
 "#,
         _ => "",
     };
-    parse_menu(source, index==0 || index==1)
+    parse_menu(source)
 }
 
 pub fn submenu_for(key:&str) -> Vec<MenuAction> {
@@ -483,7 +502,7 @@ Area|new-graph|
         "stats-descriptive" => "Statistics on Columns...|!|\nStatistics on Rows...|!|",
         _ => "",
     };
-    parse_menu(source, false)
+    parse_menu(source)
 }
 
 #[cfg(test)]
@@ -496,6 +515,43 @@ mod tests {
         w.activate(2);
         assert!(w.menu_headers.iter().any(|h| h.title.as_str()=="Gadgets"));
         assert!(!w.menu_headers.iter().any(|h| h.title.as_str()=="Column"));
+    }
+
+    #[test] fn unimplemented_menu_actions_are_disabled_and_inert() {
+        // Inspect every top-level menu and every declared submenu, including
+        // visual placeholders that used to open a fake dialog.
+        for id in 0..=17 {
+            for entry in menu_for(id) {
+                if entry.enabled {
+                    if entry.entry_kind.as_str()=="submenu" {
+                        assert!(working_submenu(entry.submenu.as_str()), "{}", entry.title);
+                    } else {
+                        assert!(working_command(entry.command.as_str()), "{}", entry.title);
+                    }
+                } else {
+                    assert!(entry.command.is_empty(), "disabled {} has a command", entry.title);
+                }
+            }
+        }
+        for key in ["file-new","recent","file-export","recent-exports",
+                    "recent-books","recent-graphs","recent-projects",
+                    "edit-copy","edit-remove-operations","data-import",
+                    "plot-2d","analysis-math","analysis-fit","analysis-signal",
+                    "stats-descriptive"] {
+            for entry in submenu_for(key) {
+                if entry.enabled {
+                    assert!(working_command(entry.command.as_str()));
+                } else {
+                    assert!(entry.command.is_empty(), "disabled {} has a command", entry.title);
+                }
+            }
+        }
+        let file=menu_for(0);
+        assert!(!file.iter().find(|e|e.title.as_str()=="Open...").unwrap().enabled);
+        assert!(!file.iter().find(|e|e.title.as_str()=="Recent Books").unwrap().enabled);
+        assert!(file.iter().find(|e|e.title.as_str()=="New").unwrap().enabled);
+        let edit=menu_for(1);
+        assert!(edit.iter().filter(|e|e.entry_kind.as_str()!="separator").all(|e|!e.enabled));
     }
 
     #[test] fn file_edit_match_reference() {

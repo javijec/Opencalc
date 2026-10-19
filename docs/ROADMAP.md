@@ -43,3 +43,10 @@ No OriginLab resources are included; the interface is an independent implementat
 - Replaced provisional File and Edit hierarchies with the pictured entries, relative order, separators, submenu arrows, visible shortcuts, and disabled states.
 - Visible but not yet implemented commands produce a clear preview-only status instead of pretending to perform scientific actions.
 - Other menu dropdowns still require individual reference screenshots.
+
+## Menu disabled-state consistency
+- File and Edit dropdown text and shortcut font sizes now match other menus (12px and 11px).
+- All menu definitions use a central whitelist of working commands. Placeholder and unsupported actions are grey and their event handlers are disabled.
+- Submenus without implemented actions are grey and cannot be opened. The File > New and Plot > Basic 2D submenus remain available because they create demonstration documents.
+- Removed the fake "not implemented" command dialog; nothing is invoked from grey menu entries.
+- Added tests scanning all menu definitions and submenu entries for unimplemented commands.
