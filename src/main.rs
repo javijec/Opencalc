@@ -1,0 +1,81 @@
+//! OpenCalc: a self-contained visual workspace built with Rust and Slint.
+mod workspace;
+use slint::{ComponentHandle, ModelRc, SharedString};
+use std::{cell::RefCell,rc::Rc};
+use workspace::{menu_for,Workspace};
+slint::include_modules!();
+
+fn update_active(ui:&OpenCalcWindow, state:&Workspace) {
+    if let Some(doc)=state.active() {
+        ui.set_active_name(doc.name);
+        ui.set_active_kind(doc.kind);
+    } else {
+        ui.set_active_name(SharedString::from("No document"));
+        ui.set_active_kind(SharedString::from("none"));
+    }
+}
+
+fn main() -> Result<(),slint::PlatformError> {
+    let ui=OpenCalcWindow::new()?;
+    let state=Rc::new(RefCell::new(Workspace::demo()));
+    {
+        let s=state.borrow();
+        ui.set_documents(ModelRc::from(s.documents.clone()));
+        ui.set_rows(ModelRc::from(s.rows.clone()));
+        ui.set_menu_items(ModelRc::from(s.menu_items.clone()));
+        update_active(&ui,&s);
+    }
+    {
+        let state=state.clone();
+        ui.on_menu_selected(move |index| {state.borrow().menu_items.set_vec(menu_for(index));});
+    }
+    {
+        let state=state.clone();
+        let weak=ui.as_weak();
+        ui.on_command(move |command| {
+            let Some(ui)=weak.upgrade() else {return};
+            let cmd=command.as_str();
+            match cmd {
+                "new-book" => state.borrow_mut().create("workbook"),
+                "new-graph" => state.borrow_mut().create("graph"),
+                "new-notes" => state.borrow_mut().create("notes"),
+                "close-active" => {let id=state.borrow().active().map(|d|d.id);if let Some(id)=id {state.borrow_mut().close(id);}},
+                "tile" => state.borrow_mut().tile(),
+                "cascade" => state.borrow_mut().cascade(),
+                "toggle-explorer" => ui.set_show_explorer(!ui.get_show_explorer()),
+                "toggle-manager" => ui.set_show_manager(!ui.get_show_manager()),
+                "toggle-results" => ui.set_show_results(!ui.get_show_results()),
+                "axis" => ui.set_dialog_title("Axis".into()),
+                "plot-details" => ui.set_dialog_title("Plot Details".into()),
+                "about" => ui.set_dialog_title("About OpenCalc".into()),
+                "exit" => {let _=ui.hide();},
+                _ => {}
+            }
+            update_active(&ui,&state.borrow());
+            ui.set_status(format!("OpenCalc — {cmd}").into());
+        });
+    }
+    {
+        let state=state.clone();let weak=ui.as_weak();
+        ui.on_activate_document(move |id| {
+            state.borrow_mut().activate(id);
+            if let Some(ui)=weak.upgrade(){update_active(&ui,&state.borrow());}
+        });
+    }
+    {
+        let state=state.clone();let weak=ui.as_weak();
+        ui.on_close_document(move |id| {
+            state.borrow_mut().close(id);
+            if let Some(ui)=weak.upgrade(){update_active(&ui,&state.borrow());}
+        });
+    }
+    {
+        let state=state.clone();
+        ui.on_minimize_document(move |id| {state.borrow_mut().minimize(id);});
+    }
+    {
+        let state=state.clone();
+        ui.on_cell_edited(move |r,c,value| {state.borrow_mut().edit_cell(r,c,value);});
+    }
+    ui.run()
+}
