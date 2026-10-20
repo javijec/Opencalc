@@ -39,8 +39,18 @@ pub fn build(bar: Bar) -> (ModelRc<ToolbarItem>, i32) {
             ("field", value.replace('_', " "), 0, String::new(),
             if field=="font" { 112 } else if field=="zoom" { 65 } else { 42 })
         } else {
-            let (icon_name,cmd)=token.split_once('@').unwrap_or((token,""));
-            let icon=ICONS.iter().position(|name| *name==icon_name).unwrap_or(0) as i32;
+            let (raw_icon,cmd)=token.split_once('@').unwrap_or((token,""));
+            // These visual aliases must resolve to a real asset rather than
+            // silently displaying the first (spreadsheet) icon.
+            let icon_name=match raw_icon {
+                "chart-bar" => "chart-column",
+                "text-x" | "text-y" | "text-z" => "type",
+                "plot" => "chart-line",
+                "graph" => "chart-no-axes-combined",
+                other => other,
+            };
+            let icon=ICONS.iter().position(|name| *name==icon_name)
+                .unwrap_or_else(||panic!("toolbar icon has no asset: {raw_icon}")) as i32;
             ("icon", icon_name.to_owned(), icon, cmd.to_owned(), if vertical { 24 } else { 25 })
         };
         let enabled=kind=="icon" && supported_command(&command);
@@ -75,6 +85,17 @@ mod tests {
             }
         }
     }
+    #[test]
+    fn aliases_resolve_to_the_intended_visual_icons() {
+        let (bottom, _) = build(Bar::Bottom);
+        let icons:Vec<_> = (0..bottom.row_count()).filter_map(|i|bottom.row_data(i))
+            .filter(|item|item.kind.as_str()=="icon").collect();
+        let line=ICONS.iter().position(|&name|name=="chart-line").unwrap() as i32;
+        let graph=ICONS.iter().position(|&name|name=="chart-no-axes-combined").unwrap() as i32;
+        assert!(icons.iter().filter(|item|item.icon_kind==line).count()>=3);
+        assert!(icons.iter().any(|item|item.icon_kind==graph));
+    }
+
     #[test]
     fn top_toolbar_reaches_all_standard_commands() {
         let (bar,_) =build(Bar::Top1);

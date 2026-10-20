@@ -129,7 +129,7 @@ component ToolbarCell inherits Rectangle {
         y: root.vertical ? 4px : 3px;
         width: root.vertical ? parent.width - 8px : 1px;
         height: root.vertical ? 1px : parent.height - 6px;
-        background: #c5cbd1;
+        background: #abb7c3;
     }
     if root.tool.kind == "field": Rectangle {
         x: 1px; y: 3px;
@@ -152,7 +152,7 @@ component ToolbarCell inherits Rectangle {
         y: (parent.height - 18px)/2;
         width: 18px; height: 18px;
         kind: root.tool.icon-kind;
-        tint: root.tool.enabled ? #24689f : #a2aab3;
+        tint: root.tool.enabled ? #24689f : #8996a4;
     }
     hit := TouchArea {
         enabled: root.tool.enabled;
@@ -197,29 +197,31 @@ export component AppsDock inherits Rectangle {
     ScrollView {
         width: parent.width; height: parent.height;
         viewport-width: parent.width;
-        viewport-height: 440px;
+        viewport-height: 610px;
 
         for app[index] in [
             "Add Apps", "Predictive Modeling", "Graph Publisher",
             "Graph Maker", "Send Graphs to Word", "Send Graphs to PowerPoint",
             "Graph Annotator"
         ]: Rectangle {
-            x: 3px; y: index * 64px + 6px;
-            width: parent.width - 6px; height: 60px;
+            x: 3px; y: index * 85px + 5px;
+            width: parent.width - 6px; height: 82px;
             background: #ffffff;
             ToolbarGlyph {
-                x: 10px; y: 12px;
-                width: 28px; height: 28px;
+                x: (parent.width - 35px)/2; y: 5px;
+                width: 35px; height: 35px;
                 kind: index == 0 ? 17 : index == 1 ? 49 : index == 2 ? 12 :
                     index == 3 ? 14 : index == 4 ? 1 : index == 5 ? 18 : 39;
-                tint: #9ca8b3;
+                tint: #8996a4;
             }
             Text {
-                x: 47px; y: 16px; width: parent.width - 52px;
+                x: 7px; y: 43px; width: parent.width - 14px;
+                height: 34px;
                 text: app;
                 font-size: 11px;
                 wrap: word-wrap;
-                color: #a1aab3;
+                horizontal-alignment: center;
+                color: #919ba7;
             }
         }
     }

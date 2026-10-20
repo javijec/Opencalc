@@ -76,3 +76,12 @@ No OriginLab resources are included; the interface is an independent implementat
 - [x] Left/right tools reserve their own widths without covering workbooks or graph documents. Right Apps dock shows inactive cards.
 - [ ] Pixel-level visual calibration against the reference screenshot at identical Windows scaling and DPI.
 - [ ] Toolbar docking customization, keyboard shortcuts and persisted UI geometry.
+
+## Screenshot review after all five toolbars (Oct 20 2026)
+- [x] Replace silent fallback to spreadsheet glyph for missing aliases (chart-bar, plot, graph, text-x/y/z). Unknown icon keys now fail explicitly and are tested.
+- [x] Improve inactive toolbar icon contrast while preserving grey disabled state and zero click actions.
+- [x] Strengthen toolbar group separators for legibility.
+- [x] Increase Project Explorer default width closer to reference; add golden folder tree icon.
+- [x] Align Apps dock as centered icon/label tiles and Object Manager with highlighted active sheet.
+- [ ] Side-by-side screenshot verification with installed Windows version and tune DPI/spacing.
+- [ ] Replace remaining approximate toolbar icon families with independently drawn scientifically accurate pictograms.
