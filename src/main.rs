@@ -3,7 +3,7 @@ mod workspace;
 mod toolbar;
 use slint::{ComponentHandle, ModelRc, SharedString};
 use std::{cell::RefCell,rc::Rc};
-use workspace::{menu_with_view_state, menu_height, submenu_for, plot_tiles_for, plot_content_height, Workspace};
+use workspace::{menu_with_view_state, menu_height, submenu_for, plot_tiles_for, plot_content_height, working_command, Workspace};
 slint::include_modules!();
 use toolbar::{build as build_toolbar, Bar};
 
@@ -85,6 +85,11 @@ fn main() -> Result<(),slint::PlatformError> {
         ui.on_command(move |command| {
             let Some(ui)=weak.upgrade() else {return};
             let cmd=command.as_str();
+            // Inert commands must not open placeholder dialogs, modify state,
+            // or even update the status bar. Greyed-out entries never execute.
+            if !working_command(cmd) {
+                return;
+            }
             match cmd {
                 "new-book" => state.borrow_mut().create("workbook"),
                 "new-graph" => state.borrow_mut().create("graph"),
@@ -97,9 +102,6 @@ fn main() -> Result<(),slint::PlatformError> {
                 "toggle-explorer" => ui.set_show_explorer(!ui.get_show_explorer()),
                 "toggle-manager" => ui.set_show_manager(!ui.get_show_manager()),
                 "toggle-results" => ui.set_show_results(!ui.get_show_results()),
-                "axis" => ui.set_dialog_title("Axis".into()),
-                "plot-details" => ui.set_dialog_title("Plot Details".into()),
-                "about" => ui.set_dialog_title("About OpenCalc".into()),
                 "exit" => {let _=ui.hide();},
                 _ => {}
             }

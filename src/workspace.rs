@@ -193,7 +193,7 @@ pub fn headers_for(kind: &str) -> Vec<MenuHeader> {
 
 // Only implemented actions can be enabled. Unknown or UI-only commands are grey
 // and non-interactive, even if a menu definition accidentally labels them active.
-fn working_command(command: &str) -> bool {
+pub fn working_command(command: &str) -> bool {
     matches!(command,
         "new-book" | "new-graph" | "new-notes" |
         "close-active" | "exit" |
@@ -815,6 +815,14 @@ mod tests {
         w.activate(2);
         assert!(w.menu_headers.iter().any(|h| h.title.as_str()=="Gadgets"));
         assert!(!w.menu_headers.iter().any(|h| h.title.as_str()=="Column"));
+    }
+
+    #[test] fn no_placeholder_command_is_dispatchable() {
+        for command in ["!", "~", "preview-only", "axis", "plot-details", "save", "open", "copy", "paste", "fft", "nlsf"] {
+            assert!(!working_command(command), "unexpected executable action: {command}");
+        }
+        assert!(working_command("new-book"));
+        assert!(working_command("toggle-explorer"));
     }
 
     #[test] fn unimplemented_menu_actions_are_disabled_and_inert() {

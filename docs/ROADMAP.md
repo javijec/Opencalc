@@ -85,3 +85,9 @@ No OriginLab resources are included; the interface is an independent implementat
 - [x] Align Apps dock as centered icon/label tiles and Object Manager with highlighted active sheet.
 - [ ] Side-by-side screenshot verification with installed Windows version and tune DPI/spacing.
 - [ ] Replace remaining approximate toolbar icon families with independently drawn scientifically accurate pictograms.
+
+## Unified disabled commands and menu typography
+- The File/Edit/main/submenu dropdown labels now read a single Slint `dropdown-font-size: 12px` setting.
+- Unsupported commands are consistently grey (including keyboard shortcut text and submenu arrows), and their TouchAreas are disabled.
+- Rust command handler validates an explicit implemented-command allowlist: no placeholder dialog or status change for unknown commands.
+- Unit test verifies disabled placeholder commands cannot dispatch.
