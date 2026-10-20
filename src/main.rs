@@ -1,9 +1,11 @@
 //! OpenCalc: a self-contained visual workspace built with Rust and Slint.
 mod workspace;
+mod toolbar;
 use slint::{ComponentHandle, ModelRc, SharedString};
 use std::{cell::RefCell,rc::Rc};
 use workspace::{menu_with_view_state, menu_height, submenu_for, plot_tiles_for, plot_content_height, Workspace};
 slint::include_modules!();
+use toolbar::{build as build_toolbar, Bar};
 
 fn update_active(ui:&OpenCalcWindow, state:&Workspace) {
     if let Some(doc)=state.active() {
@@ -27,6 +29,16 @@ fn main() -> Result<(),slint::PlatformError> {
         ui.set_menu_headers(ModelRc::from(s.menu_headers.clone()));
         ui.set_plot_tiles(ModelRc::from(std::rc::Rc::new(slint::VecModel::from(plot_tiles_for(0)))));
         ui.set_plot_content_height(plot_content_height(0));
+        let (t1,l1)=build_toolbar(Bar::Top1);
+        let (t2,l2)=build_toolbar(Bar::Top2);
+        let (tl,ll)=build_toolbar(Bar::Left);
+        let (tr,lr)=build_toolbar(Bar::Right);
+        let (tb,lb)=build_toolbar(Bar::Bottom);
+        ui.set_top_row1(t1); ui.set_top_row1_length(l1);
+        ui.set_top_row2(t2); ui.set_top_row2_length(l2);
+        ui.set_left_tools(tl); ui.set_left_tools_length(ll);
+        ui.set_right_tools(tr); ui.set_right_tools_length(lr);
+        ui.set_bottom_tools(tb); ui.set_bottom_tools_length(lb);
         update_active(&ui,&s);
     }
     {

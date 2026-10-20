@@ -65,3 +65,14 @@ No OriginLab resources are included; the interface is an independent implementat
 - [x] 16 original scientifically styled SVG miniature icons: no OriginLab proprietary artwork copied.
 - [x] Plot templates remain grey and inert because the scientific plotting engine is not yet implemented.
 - [ ] Pixel-perfect iconography per template and hover/tooltip behavior; verify against screenshots on Windows.
+
+## Complete reference toolbar chrome (OriginPro 2026b screenshot set)
+- [x] Dedicated Slint components: ToolbarStrip, ToolbarCell, ToolbarGlyph, AppsDock, OriginStatusBar.
+- [x] Toolbars: upper first/second row, left vertical, right vertical, bottom horizontal, status.
+- [x] Icon catalog and layout data live in src/toolbar.rs, with five bar specifications and independent Rust tests for command safety.
+- [x] 39 additional Lucide SVG icons bundled with original ISC/MIT notices; existing Lucide SVGs reused.
+- [x] Scrollable horizontal and vertical strips preserve layout at different app window sizes.
+- [x] Disabled controls are grey and do not dispatch commands. New workbook/notes/graph and Project Explorer, Object Manager and Results Log remain interactive.
+- [x] Left/right tools reserve their own widths without covering workbooks or graph documents. Right Apps dock shows inactive cards.
+- [ ] Pixel-level visual calibration against the reference screenshot at identical Windows scaling and DPI.
+- [ ] Toolbar docking customization, keyboard shortcuts and persisted UI geometry.

@@ -1,31 +1,7 @@
-import { DocumentInfo, SheetRow, MenuHeader, MenuAction, PlotTile } from "types.slint";
+import { DocumentInfo, SheetRow, MenuHeader, MenuAction, PlotTile, ToolbarItem } from "types.slint";
+import { ToolbarStrip, AppsDock, OriginStatusBar } from "toolbars.slint";
 import { OriginMenuBar } from "origin_menu.slint";
 import { ScrollView } from "std-widgets.slint";
-
-component ClassicTool inherits Rectangle {
-    in property <string> symbol;
-    in property <image> glyph;
-    in property <bool> has-glyph: false;
-    in property <bool> enabled: true;
-    callback clicked();
-    width: 28px; height: 26px;
-    background: root.enabled && area.has-hover ? #d8eafd : #f6f6f6;
-    border-width: root.enabled && area.has-hover ? 1px : 0px;
-    border-color: #97b6d4;
-    if root.has-glyph: Image {
-        x: 5px; y: 4px; width: 18px; height: 18px;
-        source: root.glyph;
-        image-fit: contain;
-        colorize: root.enabled ? #344659 : #aebbc7;
-    }
-    if !root.has-glyph: Text {
-        x: 0px; y: 0px; width: parent.width; height: parent.height;
-        text: root.symbol; font-size: 11px;
-        color: root.enabled ? #344659 : #aebbc7;
-        horizontal-alignment: center; vertical-alignment: center;
-    }
-    area := TouchArea {enabled: root.enabled; clicked => {root.clicked();}}
-}
 
 component WorkspaceDocument inherits Rectangle {
     in property <DocumentInfo> doc;
@@ -301,6 +277,16 @@ export component OpenCalcWindow inherits Window {
     in property <[MenuAction]> submenu-items;
     in property <[MenuHeader]> menu-headers;
     in property <[PlotTile]> plot-tiles;
+    in property <[ToolbarItem]> top-row1;
+    in property <[ToolbarItem]> top-row2;
+    in property <[ToolbarItem]> left-tools;
+    in property <[ToolbarItem]> right-tools;
+    in property <[ToolbarItem]> bottom-tools;
+    in property <int> top-row1-length: 1700;
+    in property <int> top-row2-length: 1700;
+    in property <int> left-tools-length: 940;
+    in property <int> right-tools-length: 940;
+    in property <int> bottom-tools-length: 1300;
     in-out property <int> plot-content-height: 150;
     in-out property <int> selected-plot-category: 0;
     in-out property <int> menu-height: 0;
@@ -349,63 +335,27 @@ export component OpenCalcWindow inherits Window {
         plot-category-selected(index) => { root.plot-category-selected(index); }
         command(action) => { root.command(action); }
     }
-    Rectangle {
-        x: 0px;  
-        y: 28px; width: parent.width; height: 31px;
-        background: #f7f7f7; border-width: 1px; border-color: #d4d8dc;
-        HorizontalLayout {
-            x: 8px; spacing: 3px;
-            ClassicTool {symbol: "BK"; has-glyph: true; glyph: @image-url("../assets/icons/file-spreadsheet.svg"); clicked => {root.command("new-book");}}
-            ClassicTool {symbol: "NT"; has-glyph: true; glyph: @image-url("../assets/icons/file-text.svg"); clicked => {root.command("new-notes");}}
-            ClassicTool {symbol: "GR"; has-glyph: true; glyph: @image-url("../assets/icons/chart-no-axes-combined.svg"); clicked => {root.command("new-graph");}}
-            ClassicTool {symbol: "OP"; has-glyph: true; glyph: @image-url("../assets/icons/folder-open.svg"); enabled: false;}
-            ClassicTool {symbol: "SV"; has-glyph: true; glyph: @image-url("../assets/icons/save.svg"); enabled: false;}
-            Rectangle { width: 12px; }
-            ClassicTool {symbol: "CT"; has-glyph: true; glyph: @image-url("../assets/icons/scissors.svg"); enabled: false;}
-            ClassicTool {symbol: "CP"; has-glyph: true; glyph: @image-url("../assets/icons/copy.svg"); enabled: false;}
-            ClassicTool {symbol: "UN"; has-glyph: true; glyph: @image-url("../assets/icons/undo-2.svg"); enabled: false;}
-            ClassicTool {symbol: "RE"; has-glyph: true; glyph: @image-url("../assets/icons/redo-2.svg"); enabled: false;}
-            Rectangle { width: 12px; }
-            ClassicTool {symbol: "PE"; has-glyph: true; glyph: @image-url("../assets/icons/folder-tree.svg"); clicked => {root.command("toggle-explorer");}}
-            ClassicTool {symbol: "OM"; has-glyph: true; glyph: @image-url("../assets/icons/list-tree.svg"); clicked => {root.command("toggle-manager");}}
-            ClassicTool {symbol: "RL"; has-glyph: true; glyph: @image-url("../assets/icons/scroll-text.svg"); clicked => {root.command("toggle-results");}}
-            Rectangle { width: 12px; }
-            Text {text: "Default Arial"; width: 93px; height: 26px; font-size: 12px; color: #4b5663; vertical-alignment: center;}
-            Text {text: "10"; width: 22px; height: 26px; font-size: 12px; color: #4b5663; vertical-alignment: center;}
-            ClassicTool {symbol: "B"; enabled: false;}
-            ClassicTool {symbol: "I"; enabled: false;}
-            ClassicTool {symbol: "U"; enabled: false;}
-        }
+    ToolbarStrip {
+        x: 0px; y: 28px;
+        width: parent.width; height: 27px;
+        tools: root.top-row1;
+        content-length: root.top-row1-length;
+        command(cmd) => {root.command(cmd);}
     }
-    Rectangle {
-        x: 0px;  
-        y: 59px; width: parent.width; height: 30px;
-        background: #f7f7f7; border-width: 1px; border-color: #d4d8dc;
-        HorizontalLayout {
-            x: 8px; spacing: 3px;
-            ClassicTool {symbol: "LN"; has-glyph: true; glyph: @image-url("../assets/icons/chart-line.svg"); clicked => {root.command("new-graph");}}
-            ClassicTool {symbol: "SC"; has-glyph: true; glyph: @image-url("../assets/icons/chart-scatter.svg"); clicked => {root.command("new-graph");}}
-            ClassicTool {symbol: "XY"; has-glyph: true; glyph: @image-url("../assets/icons/chart-no-axes-combined.svg"); clicked => {root.command("new-graph");}}
-            ClassicTool {symbol: "BR"; has-glyph: true; glyph: @image-url("../assets/icons/chart-column.svg"); clicked => {root.command("new-graph");}}
-            ClassicTool {symbol: "AR"; has-glyph: true; glyph: @image-url("../assets/icons/chart-area.svg"); clicked => {root.command("new-graph");}}
-            ClassicTool {symbol: "PI"; has-glyph: true; glyph: @image-url("../assets/icons/chart-pie.svg"); clicked => {root.command("new-graph");}}
-            ClassicTool {symbol: "ER"; has-glyph: true; glyph: @image-url("../assets/icons/chart-line.svg"); clicked => {root.command("new-graph");}}
-            ClassicTool {symbol: "2D"; has-glyph: true; glyph: @image-url("../assets/icons/chart-scatter.svg"); clicked => {root.command("new-graph");}}
-            ClassicTool {symbol: "3D"; enabled: false;}
-            Rectangle { width: 14px; }
-            ClassicTool {symbol: "TL"; clicked => {root.command("tile");}}
-            ClassicTool {symbol: "CS"; clicked => {root.command("cascade");}}
-            ClassicTool {symbol: "T"; enabled: false;}
-            ClassicTool {symbol: "+"; enabled: false;}
-        }
+    ToolbarStrip {
+        x: 0px; y: 55px;
+        width: parent.width; height: 27px;
+        tools: root.top-row2;
+        content-length: root.top-row2-length;
+        command(cmd) => {root.command(cmd);}
     }
 
     workspace := Rectangle {
-        x: 0px; y: 89px; width: parent.width; height: parent.height - 115px;
+        x: 0px; y: 82px; width: parent.width; height: parent.height - 133px;
         background: #969696;
         if root.show-explorer: Rectangle {
         y: 0px;  
-            x: 0px; width: root.explorer-width; height: parent.height;
+            x: 32px; width: root.explorer-width - 32px; height: parent.height;
             background: #f4f6f8; border-width: 1px; border-color: #9da7b2;
             Rectangle {
         x: 0px; y: 0px;  height: 27px; width: parent.width; background: #d9e0e8;
@@ -435,9 +385,10 @@ export component OpenCalcWindow inherits Window {
             }
         }
         Rectangle {
-            x: root.show-explorer ? root.explorer-width : 0px;
+            x: root.show-explorer ? root.explorer-width : 32px;
             y: 0px;
-            width: parent.width - (root.show-explorer ? root.explorer-width : 0px) - (root.show-manager ? root.manager-width : 0px);
+            width: parent.width - (root.show-explorer ? root.explorer-width : 32px)
+                - (root.show-manager ? root.manager-width : 0px) - 32px;
             height: parent.height - (root.show-results ? 125px : 0px);
             background: #9c9c9c; clip: true;
             for doc in root.documents: WorkspaceDocument {
@@ -472,7 +423,11 @@ export component OpenCalcWindow inherits Window {
             Rectangle {x: 1px; y: parent.height/2; width: parent.width - 2px; height: parent.height/2; background: #ffffff;
                 Rectangle {
         x: 0px; y: 0px;  height: 26px; width: parent.width; background: #d9e0e8; Text {x: 7px; y: 6px; text: "Apps"; font-size: 12px; font-weight: 600; color: #324457;}}
-                Text {x: 19px; y: 56px; text: "+ Add Apps"; color: #5d7385; font-size: 12px;}
+                AppsDock {
+                    x: 2px; y: 27px;
+                    width: parent.width - 4px;
+                    height: parent.height - 29px;
+                }
             }
         }
         // Draggable dividers; the center workspace fills the remaining width.
@@ -516,9 +471,29 @@ export component OpenCalcWindow inherits Window {
                 }
             }
         }
+        ToolbarStrip {
+            x: 0px; y: 0px;
+            width: 32px; height: parent.height;
+            vertical: true;
+            tools: root.left-tools;
+            content-length: root.left-tools-length;
+            z: 1200;
+            command(cmd) => {root.command(cmd);}
+        }
+        ToolbarStrip {
+            x: parent.width - (root.show-manager ? root.manager-width : 0px) - 32px;
+            y: 0px;
+            width: 32px; height: parent.height;
+            vertical: true;
+            tools: root.right-tools;
+            content-length: root.right-tools-length;
+            z: 1200;
+            command(cmd) => {root.command(cmd);}
+        }
         if root.show-results: Rectangle {
-            x: root.show-explorer ? root.explorer-width : 0px; y: parent.height - 125px;
-            width: parent.width - (root.show-explorer ? root.explorer-width : 0px) - (root.show-manager ? root.manager-width : 0px);
+            x: root.show-explorer ? root.explorer-width : 32px; y: parent.height - 125px;
+            width: parent.width - (root.show-explorer ? root.explorer-width : 32px)
+                - (root.show-manager ? root.manager-width : 0px) - 32px;
             height: 125px; background: #ffffff; border-width: 1px; border-color: #9da8b3;
             Rectangle {
         x: 0px; y: 0px;  width: parent.width; height: 26px; background: #d9e0e8;
@@ -527,12 +502,18 @@ export component OpenCalcWindow inherits Window {
             Text {x: 12px; y: 36px; text: "OpenCalc visual prototype — no computation engine."; font-size: 12px; color: #717d87;}
         }
     }
-    Rectangle {
-        x: 0px;  
-        y: parent.height - 26px; width: parent.width; height: 26px;
-        background: #f0f1f3; border-width: 1px; border-color: #c4cbd3;
-        Text {x: 8px; height: parent.height; text: root.status; color: #52616c; font-size: 11px; vertical-alignment: center;}
-        Text {x: parent.width - 330px; width: 322px; height: parent.height; text: root.active-name + "   |   UI prototype   |   No engine"; color: #6b7885; font-size: 11px; horizontal-alignment: right; vertical-alignment: center;}
+    ToolbarStrip {
+        x: 0px; y: parent.height - 51px;
+        width: parent.width; height: 27px;
+        tools: root.bottom-tools;
+        content-length: root.bottom-tools-length;
+        command(cmd) => {root.command(cmd);}
+    }
+    OriginStatusBar {
+        x: 0px; y: parent.height - 24px;
+        width: parent.width; height: 24px;
+        message: root.status;
+        document: root.active-name;
     }
     if root.dialog-title != "": Rectangle {
         x: (parent.width - 450px)/2; y: (parent.height - 240px)/2;
