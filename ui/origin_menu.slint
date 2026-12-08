@@ -5,10 +5,11 @@ import { ScrollView } from "std-widgets.slint";
 component OriginMenuCaption inherits Rectangle {
     in property <string> caption;
     in property <bool> selected;
+    in property <length> horizontal-padding: 10px;
     callback clicked();
     height: 27px;
     background: selected ? #c6dff1 : (area.has-hover ? #e6eff8 : #f4f4f4);
-    Text { x: 10px; y: 6px; text: root.caption; color: #202020; font-size: 12px; }
+    Text { x: root.horizontal-padding; y: 6px; text: root.caption; color: #202020; font-size: 12px; }
     area := TouchArea { clicked => { root.clicked(); } }
 }
 
@@ -48,10 +49,15 @@ export component OriginMenuBar inherits Rectangle {
     border-width: 1px;
     border-color: #d9dde1;
 
-    for header in root.headers: OriginMenuCaption {
-        x: header.offset * 1px;
+    // The longest header set ends at 1154px. At the supported 960px
+    // minimum, reclaim 6px of padding on each side of every caption
+    // and the unused 21px left margin (937px total for workbook).
+    property <bool> compact: root.width < 1154px;
+    for header[index] in root.headers: OriginMenuCaption {
+        x: header.offset * 1px - (root.compact ? 21px + index * 12px : 0px);
         y: 0px;
-        width: header.width * 1px;
+        width: header.width * 1px - (root.compact ? 12px : 0px);
+        horizontal-padding: root.compact ? 4px : 10px;
         caption: header.title;
         selected: root.active-menu == header.id;
         clicked => {
@@ -61,7 +67,7 @@ export component OriginMenuBar inherits Rectangle {
             } else {
                 root.active-menu = header.id;
                 root.active-submenu = "";
-                root.popup-x = header.offset * 1px;
+                root.popup-x = header.offset * 1px - (root.compact ? 21px + index * 12px : 0px);
                 root.menu-selected(header.id);
             }
         }
