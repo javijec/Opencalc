@@ -6,7 +6,13 @@ build = "build.rs"
 description = "OpenCalc: classic scientific desktop workspace"
 license = "GPL-3.0-or-later"
 
+[workspace]
+members = ["crates/core"]
+default-members = [".", "crates/core"]
+resolver = "2"
+
 [dependencies]
+opencalc-core = { path = "crates/core" }
 slint = "=1.16.0"
 
 [build-dependencies]

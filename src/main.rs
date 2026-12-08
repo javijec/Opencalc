@@ -3,9 +3,10 @@ mod workspace;
 mod toolbar;
 use slint::{ComponentHandle, ModelRc, SharedString};
 use std::{cell::RefCell,rc::Rc};
-use workspace::{menu_with_view_state, menu_height, submenu_for, plot_tiles_for, plot_content_height, working_command, Workspace};
+use workspace::{menu_with_view_state, menu_height, submenu_for, plot_tiles_for, plot_content_height, Workspace};
 slint::include_modules!();
 use toolbar::{build as build_toolbar, Bar};
+use opencalc_core::{actions::Command, types::DocumentKind};
 
 fn update_active(ui:&OpenCalcWindow, state:&Workspace) {
     if let Some(doc)=state.active() {
@@ -87,23 +88,20 @@ fn main() -> Result<(),slint::PlatformError> {
             let cmd=command.as_str();
             // Inert commands must not open placeholder dialogs, modify state,
             // or even update the status bar. Greyed-out entries never execute.
-            if !working_command(cmd) {
-                return;
-            }
-            match cmd {
-                "new-book" => state.borrow_mut().create("workbook"),
-                "new-graph" => state.borrow_mut().create("graph"),
-                "new-notes" => state.borrow_mut().create("notes"),
-                "close-active" => {let id=state.borrow().active().map(|d|d.id);if let Some(id)=id {state.borrow_mut().close(id);}},
-                "maximize-app" => ui.window().set_maximized(!ui.window().is_maximized()),
-                "maximize-doc" => {let id=state.borrow().active().map(|d|d.id);if let Some(id)=id {state.borrow_mut().toggle_maximize(id);}},
-                "tile" => state.borrow_mut().tile(ui.get_mdi_width(), ui.get_mdi_height()),
-                "cascade" => state.borrow_mut().cascade(ui.get_mdi_width(), ui.get_mdi_height()),
-                "toggle-explorer" => ui.set_show_explorer(!ui.get_show_explorer()),
-                "toggle-manager" => ui.set_show_manager(!ui.get_show_manager()),
-                "toggle-results" => ui.set_show_results(!ui.get_show_results()),
-                "exit" => {let _=ui.hide();},
-                _ => {}
+            let Some(action) = Command::parse(cmd) else { return; };
+            match action {
+                Command::NewBook => state.borrow_mut().create(DocumentKind::Workbook),
+                Command::NewGraph => state.borrow_mut().create(DocumentKind::Graph),
+                Command::NewNotes => state.borrow_mut().create(DocumentKind::Notes),
+                Command::CloseActive => {let id=state.borrow().active().map(|d|d.id);if let Some(id)=id {state.borrow_mut().close(id);}},
+                Command::MaximizeApp => ui.window().set_maximized(!ui.window().is_maximized()),
+                Command::MaximizeDoc => {let id=state.borrow().active().map(|d|d.id);if let Some(id)=id {state.borrow_mut().toggle_maximize(id);}},
+                Command::Tile => state.borrow_mut().tile(ui.get_mdi_width(), ui.get_mdi_height()),
+                Command::Cascade => state.borrow_mut().cascade(ui.get_mdi_width(), ui.get_mdi_height()),
+                Command::ToggleExplorer => ui.set_show_explorer(!ui.get_show_explorer()),
+                Command::ToggleManager => ui.set_show_manager(!ui.get_show_manager()),
+                Command::ToggleResults => ui.set_show_results(!ui.get_show_results()),
+                Command::Exit => {let _=ui.hide();},
             }
             update_active(&ui,&state.borrow());
             ui.set_status(format!("OpenCalc — {cmd}").into());
