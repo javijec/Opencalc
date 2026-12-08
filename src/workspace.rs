@@ -90,27 +90,63 @@ impl Workspace {
         }
     }
 
-    pub fn tile(&mut self) {
-        let n=self.documents.row_count();
-        if n==0 {return}
-        let cols=if n<3 { n } else { 2 };
-        let rows=n.div_ceil(cols);
-        for i in 0..n {
-            if let Some(mut d)=self.documents.row_data(i) {
-                d.px=(i%cols) as i32*(930/cols as i32);
-                d.py=(i/cols) as i32*(610/rows as i32);
-                d.w=930/cols as i32;
-                d.h=610/rows as i32;
-                d.minimized=false; d.maximized=false;
-                self.documents.set_row_data(i,d);
+    /// Keep the Rust document model as the single source of window positions.
+    pub fn move_document(&mut self, id: i32, x: i32, y: i32) {
+        for i in 0..self.documents.row_count() {
+            if let Some(mut d) = self.documents.row_data(i) {
+                if d.id == id && !d.maximized {
+                    d.px = x;
+                    d.py = y;
+                    self.documents.set_row_data(i, d);
+                    break;
+                }
             }
         }
     }
-    pub fn cascade(&mut self) {
-        for i in 0..self.documents.row_count() {
-            if let Some(mut d)=self.documents.row_data(i) {
-                d.px=20+i as i32*30; d.py=20+i as i32*30; d.minimized=false; d.maximized=false;
-                self.documents.set_row_data(i,d);
+
+    pub fn tile(&mut self, width: i32, height: i32) {
+        let n = self.documents.row_count();
+        if n == 0 || width <= 0 || height <= 0 { return; }
+        let cols = (if n < 3 { n } else { 2 }).min(width as usize);
+        let rows = n.div_ceil(cols);
+        // Partition at cell boundaries so integer remainders never escape the viewport.
+        let boundary = |i: usize, count: usize, extent: i32| {
+            (i as i64 * i64::from(extent) / count as i64) as i32
+        };
+        for i in 0..n {
+            if let Some(mut d) = self.documents.row_data(i) {
+                let col = i % cols;
+                let row = i / cols;
+                d.px = boundary(col, cols, width);
+                d.py = boundary(row, rows, height).min(height - 1);
+                d.w = (boundary(col + 1, cols, width) - d.px).max(1);
+                d.h = (boundary(row + 1, rows, height) - d.py).max(1);
+                d.minimized = false;
+                d.maximized = false;
+                self.documents.set_row_data(i, d);
+            }
+        }
+    }
+
+    pub fn cascade(&mut self, width: i32, height: i32) {
+        if width <= 0 || height <= 0 { return; }
+        let n = self.documents.row_count();
+        if n == 0 { return; }
+        let steps = n.saturating_sub(1).max(1) as i64;
+        // Reserve room for window contents; reduce staggering in narrow workspaces.
+        let margin_x = 20.min(width / 10);
+        let margin_y = 20.min(height / 10);
+        let step_x = 30.min(i64::from((width / 3 - margin_x).max(0)) / steps) as i32;
+        let step_y = 30.min(i64::from((height / 3 - margin_y).max(0)) / steps) as i32;
+        for i in 0..n {
+            if let Some(mut d) = self.documents.row_data(i) {
+                d.px = margin_x + i as i32 * step_x;
+                d.py = margin_y + i as i32 * step_y;
+                d.w = d.w.clamp(1, width - d.px);
+                d.h = d.h.clamp(1, height - d.py);
+                d.minimized = false;
+                d.maximized = false;
+                self.documents.set_row_data(i, d);
             }
         }
     }
@@ -942,6 +978,48 @@ mod tests {
         w.close(w.active().unwrap().id);
         assert_eq!(w.documents.row_count(),2);
     }
+    #[test]
+    fn arrangements_use_actual_viewport_and_replace_dragged_positions() {
+        let mut w = Workspace::demo();
+        w.move_document(1, 900, 800);
+        let moved = (0..w.documents.row_count())
+            .filter_map(|i| w.documents.row_data(i)).find(|d| d.id == 1).unwrap();
+        assert_eq!((moved.px, moved.py), (900, 800));
+        w.tile(548, 547);
+        for i in 0..2 {
+            let d = w.documents.row_data(i).unwrap();
+            assert_eq!((d.px, d.py, d.w, d.h), (i as i32 * 274, 0, 274, 547));
+        }
+        w.create("notes");
+        w.tile(359, 421);
+        for i in 0..w.documents.row_count() {
+            let d = w.documents.row_data(i).unwrap();
+            assert!(d.px >= 0 && d.py >= 0 && d.w > 0 && d.h > 0);
+            assert!(d.px + d.w <= 359 && d.py + d.h <= 421);
+        }
+        w.move_document(1, -400, 900);
+        w.toggle_maximize(1);
+        w.cascade(358, 420);
+        for i in 0..w.documents.row_count() {
+            let d = w.documents.row_data(i).unwrap();
+            assert!(d.px >= 0 && d.py >= 0 && d.w > 0 && d.h > 0);
+            assert!(d.px + d.w <= 358 && d.py + d.h <= 420);
+            assert!(!d.maximized && !d.minimized);
+        }
+        assert!(w.documents.row_data(1).unwrap().px > w.documents.row_data(0).unwrap().px);
+    }
+
+    #[test]
+    fn invalid_viewport_is_ignored() {
+        let mut w = Workspace::demo();
+        let before = w.documents.row_data(0).unwrap();
+        w.tile(0, 547);
+        w.cascade(548, 0);
+        let after = w.documents.row_data(0).unwrap();
+        assert_eq!((before.px, before.py, before.w, before.h),
+                   (after.px, after.py, after.w, after.h));
+    }
+
     #[test] fn resize_document_clamps() {
         let mut w = Workspace::demo();
         w.resize_document(1, 180, 190);
