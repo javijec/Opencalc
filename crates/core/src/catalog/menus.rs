@@ -1,5 +1,5 @@
 //! Reference menu definitions, independent of frontend widgets.
-use crate::{actions::working_command, types::{MenuHeader, MenuAction}};
+use crate::{actions::working_command, types::{MenuHeader, MenuAction, MenuEntryKind}};
 
 // Stable IDs allow the menu bar to change with the active window without
 // binding actions to their temporary horizontal index.
@@ -44,7 +44,7 @@ fn parse_menu(source: &str) -> Vec<MenuAction> {
         };
         let separator=title=="-";
         let submenu=cmd.strip_prefix('@').unwrap_or("");
-        let kind=if separator {"separator"} else if !submenu.is_empty() {"submenu"} else {"item"};
+        let kind=if separator {MenuEntryKind::Separator} else if !submenu.is_empty() {MenuEntryKind::Submenu} else {MenuEntryKind::Item};
         let height=if separator {9} else {27};
         let enabled = !separator && if submenu.is_empty() {
             working_command(cmd)
@@ -58,7 +58,7 @@ fn parse_menu(source: &str) -> Vec<MenuAction> {
             checked: matches!(title,
                 "Status Bar" | "Mini Toolbars" | "Apps" | "Actively Update Plots" |
                 "Snap Windows" | "Use Online Help" | "1 Book1"),
-            entry_kind: kind.into(),
+            entry_kind: kind,
             shortcut: shortcut.into(),
             submenu: submenu.into(),
             top,
@@ -572,7 +572,7 @@ mod tests {
         for id in 0..=17 {
             for entry in menu_for(id) {
                 if entry.enabled {
-                    if entry.entry_kind.as_str()=="submenu" {
+                    if entry.entry_kind==MenuEntryKind::Submenu {
                         assert!(working_submenu(entry.submenu.as_str()), "{}", entry.title);
                     } else {
                         assert!(working_command(entry.command.as_str()), "{}", entry.title);
@@ -600,7 +600,7 @@ mod tests {
         assert!(!file.iter().find(|e|e.title.as_str()=="Recent Books").unwrap().enabled);
         assert!(file.iter().find(|e|e.title.as_str()=="New").unwrap().enabled);
         let edit=menu_for(1);
-        assert!(edit.iter().filter(|e|e.entry_kind.as_str()!="separator").all(|e|!e.enabled));
+        assert!(edit.iter().filter(|e|e.entry_kind!=MenuEntryKind::Separator).all(|e|!e.enabled));
     }
 
     #[test] fn supplied_dropdowns_are_present_and_disabled_if_unimplemented() {
@@ -626,7 +626,7 @@ mod tests {
                 if entry.enabled {
                     assert!(
                       matches!(entry.command.as_str(),"cascade"|"tile"|"toggle-explorer"|"toggle-manager"|"toggle-results")
-                      || entry.entry_kind.as_str()=="submenu",
+                      || entry.entry_kind==MenuEntryKind::Submenu,
                       "unexpected active action {} in {}",
                       entry.title, id
                     );
@@ -662,7 +662,7 @@ mod tests {
         let edit=menu_for(1);
         assert_eq!(file.first().unwrap().title.as_str(),"New");
         assert!(file.iter().any(|e|e.title.as_str()=="Save Workbook As Analysis Template..."));
-        assert!(file.iter().any(|e|e.title.as_str()=="Recent Exports" && e.entry_kind.as_str()=="submenu"));
+        assert!(file.iter().any(|e|e.title.as_str()=="Recent Exports" && e.entry_kind==MenuEntryKind::Submenu));
         assert!(edit.iter().any(|e|e.title.as_str()=="Paste Link Transpose"));
         assert!(edit.iter().any(|e|e.title.as_str()=="Edit Mode" && e.shortcut.as_str()=="Ctrl+Alt+B"));
         assert!(file.len()>25 && edit.len()>30);
@@ -671,7 +671,7 @@ mod tests {
     #[test] fn menu_rows_and_submenus() {
         let file=menu_for(0);
         assert!(file.iter().any(|entry| entry.submenu.as_str()=="file-new"));
-        assert!(file.iter().any(|entry| entry.entry_kind.as_str()=="separator"));
+        assert!(file.iter().any(|entry| entry.entry_kind==MenuEntryKind::Separator));
         assert!(menu_height(&file)>0);
         assert!(submenu_for("file-new").iter().any(|e| e.command.as_str()=="new-book"));
     }

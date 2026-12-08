@@ -1,6 +1,6 @@
 //! Visual toolbar catalogs in reference-screen order.
 //! No unimplemented action is dispatched: grey, disabled icons are intentionally inert.
-use crate::{actions::Command, types::ToolbarItem};
+use crate::{actions::Command, types::{ToolbarItem, ToolbarItemKind}};
 
 pub const ICONS: &[&str] = &["file-spreadsheet","file-text","chart-no-axes-combined","folder-open","save","scissors","copy","undo-2","redo-2","folder-tree","list-tree","scroll-text","chart-line","chart-scatter","chart-column","chart-pie","chart-area","file-plus","printer","search","zoom-in","zoom-out","mouse-pointer-2","crosshair","hand","move","type","table","grid-3x3","columns-3","rows-3","bold","italic","underline","superscript","subscript","sigma","sun","moon","pencil","paintbrush","save-all","refresh-cw","clipboard","maximize","square","link","layout-grid","panels-top-left","settings","file-code","arrow-left","arrow-right","arrow-up","arrow-down","pin"];
 
@@ -31,9 +31,9 @@ pub fn build(bar: Bar) -> (Vec<ToolbarItem>, i32) {
     let mut result=Vec::new();
     for token in bar.catalog().split_whitespace() {
         let (kind, label, icon, command, extent) = if token=="|" {
-            ("separator", String::new(), 0, String::new(), 9)
+            (ToolbarItemKind::Separator, String::new(), 0, String::new(), 9)
         } else if let Some((field, value)) = token.split_once('=') {
-            ("field", value.replace('_', " "), 0, String::new(),
+            (ToolbarItemKind::Field, value.replace('_', " "), 0, String::new(),
             if field=="font" { 112 } else if field=="zoom" { 65 } else { 42 })
         } else {
             let (raw_icon,cmd)=token.split_once('@').unwrap_or((token,""));
@@ -48,11 +48,11 @@ pub fn build(bar: Bar) -> (Vec<ToolbarItem>, i32) {
             };
             let icon=ICONS.iter().position(|name| *name==icon_name)
                 .unwrap_or_else(||panic!("toolbar icon has no asset: {raw_icon}")) as i32;
-            ("icon", icon_name.to_owned(), icon, cmd.to_owned(), if vertical { 24 } else { 25 })
+            (ToolbarItemKind::Icon, icon_name.to_owned(), icon, cmd.to_owned(), if vertical { 24 } else { 25 })
         };
-        let enabled=kind=="icon" && supported_command(&command);
+        let enabled=kind==ToolbarItemKind::Icon && supported_command(&command);
         result.push(ToolbarItem {
-            kind: kind.into(),
+            kind,
             label: label.into(),
             icon_kind: icon,
             command: if enabled { command.into() } else { "".into() },
@@ -85,7 +85,7 @@ mod tests {
     fn aliases_resolve_to_the_intended_visual_icons() {
         let (bottom, _) = build(Bar::Bottom);
         let icons:Vec<_> = (0..bottom.len()).filter_map(|i|bottom.get(i))
-            .filter(|item|item.kind.as_str()=="icon").collect();
+            .filter(|item|item.kind==ToolbarItemKind::Icon).collect();
         let line=ICONS.iter().position(|&name|name=="chart-line").unwrap() as i32;
         let graph=ICONS.iter().position(|&name|name=="chart-no-axes-combined").unwrap() as i32;
         assert!(icons.iter().filter(|item|item.icon_kind==line).count()>=3);

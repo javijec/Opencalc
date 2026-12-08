@@ -21,7 +21,7 @@ fn headers_for(kind: &str) -> Vec<MenuHeader> {
 }
 fn menu_action(v: opencalc_core::types::MenuAction) -> MenuAction {
     MenuAction { title: v.title.into(), command: v.command.into(), enabled: v.enabled,
-        checked: v.checked, entry_kind: v.entry_kind.into(), shortcut: v.shortcut.into(),
+        checked: v.checked, entry_kind: v.entry_kind.as_str().into(), shortcut: v.shortcut.into(),
         submenu: v.submenu.into(), top: v.top, height: v.height }
 }
 pub fn menu_with_view_state(index: i32, explorer: bool, manager: bool, results: bool) -> Vec<MenuAction> {
@@ -65,39 +65,69 @@ impl Workspace {
     }
     pub fn active(&self) -> Option<DocumentInfo> { self.core.active().map(document) }
 
-    // Preserve repeater instances during drag/resize. Remove only missing IDs,
-    // append newly created windows, and notify only changed rows.
-    fn sync(&self) {
-        let desired = self.core.documents();
-        for i in (0..self.documents.row_count()).rev() {
-            if let Some(old) = self.documents.row_data(i) {
-                if !desired.iter().any(|d| d.document.id.0 == old.id) { self.documents.remove(i); }
-            }
+    // Core preserves the order of surviving documents, and the adapter
+    // mirrors membership only in create/close. Geometry events never reconcile membership.
+    fn sync_row(&self, i: usize, d: &DocumentWindow) {
+        let next = document(d);
+        match self.documents.row_data(i) {
+            Some(old) if old != next => self.documents.set_row_data(i, next),
+            None => self.documents.push(next),
+            _ => {}
         }
-        for (i, d) in desired.iter().enumerate() {
-            let next = document(d);
-            match self.documents.row_data(i) {
-                Some(old) if old != next => self.documents.set_row_data(i, next),
-                None => self.documents.push(next),
-                _ => {}
-            }
+    }
+    fn sync_rows(&self) {
+        for (i, d) in self.core.documents().iter().enumerate() {
+            self.sync_row(i, d);
         }
-        let kind = self.core.active().map(|d| d.document.kind.as_str()).unwrap_or("none");
+    }
+    fn sync_document(&self, id: i32) {
+        if let Some((i, d)) = self.core.documents().iter().enumerate()
+            .find(|(_, d)| d.document.id.0 == id) {
+            self.sync_row(i, d);
+        }
+    }
+    fn sync_headers(&self) {
+        // Preserve the pre-extraction Slint behavior: an empty workspace
+        // displays the default workbook menu catalog.
+        let kind = self.core.active().map(|d| d.document.kind.as_str()).unwrap_or("");
         let headers = headers_for(kind);
         if self.menu_headers.row_count() != headers.len()
             || headers.iter().enumerate().any(|(i,h)| self.menu_headers.row_data(i).as_ref() != Some(h)) {
             self.menu_headers.set_vec(headers);
         }
     }
-    pub fn activate(&mut self, id: i32) { self.core.activate(DocumentId(id)); self.sync(); }
-    pub fn create(&mut self, kind: DocumentKind) { self.core.create(kind); self.sync(); }
-    pub fn close(&mut self, id: i32) { self.core.close(DocumentId(id)); self.sync(); }
-    pub fn move_document(&mut self, id: i32, x: i32, y: i32) { self.core.move_document(DocumentId(id), x, y); self.sync(); }
-    pub fn tile(&mut self, width: i32, height: i32) { self.core.tile(width, height); self.sync(); }
-    pub fn cascade(&mut self, width: i32, height: i32) { self.core.cascade(width, height); self.sync(); }
-    pub fn toggle_maximize(&mut self, id: i32) { self.core.toggle_maximize(DocumentId(id)); self.sync(); }
-    pub fn resize_document(&mut self, id: i32, width: i32, height: i32) { self.core.resize_document(DocumentId(id), width, height); self.sync(); }
-    pub fn minimize(&mut self, id: i32) { self.core.minimize(DocumentId(id)); self.sync(); }
+    pub fn activate(&mut self, id: i32) {
+        self.core.activate(DocumentId(id)); self.sync_rows(); self.sync_headers();
+    }
+    pub fn create(&mut self, kind: DocumentKind) {
+        self.core.create(kind); self.sync_rows(); self.sync_headers();
+    }
+    pub fn close(&mut self, id: i32) {
+        if let Some(i) = self.core.documents().iter().position(|d| d.document.id.0 == id) {
+            self.core.close(DocumentId(id));
+            self.documents.remove(i);
+            self.sync_rows();
+            self.sync_headers();
+        }
+    }
+    pub fn move_document(&mut self, id: i32, x: i32, y: i32) {
+        self.core.move_document(DocumentId(id), x, y); self.sync_document(id);
+    }
+    pub fn tile(&mut self, width: i32, height: i32) {
+        self.core.tile(width, height); self.sync_rows();
+    }
+    pub fn cascade(&mut self, width: i32, height: i32) {
+        self.core.cascade(width, height); self.sync_rows();
+    }
+    pub fn toggle_maximize(&mut self, id: i32) {
+        self.core.toggle_maximize(DocumentId(id)); self.sync_rows(); self.sync_headers();
+    }
+    pub fn resize_document(&mut self, id: i32, width: i32, height: i32) {
+        self.core.resize_document(DocumentId(id), width, height); self.sync_document(id);
+    }
+    pub fn minimize(&mut self, id: i32) {
+        self.core.minimize(DocumentId(id)); self.sync_document(id);
+    }
     pub fn edit_cell(&mut self, row: i32, column: i32, value: SharedString) {
         demo::edit_cell(&mut self.demo_rows, row, column, value.to_string());
         if let Ok(i) = usize::try_from(row) {
@@ -111,6 +141,41 @@ impl Workspace {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn geometry_events_preserve_other_rows_and_membership() {
+        let mut w = Workspace::demo();
+        let graph = w.documents.row_data(0).unwrap();
+        let headers = w.menu_headers.clone();
+        w.move_document(1, 700, 800);
+        w.resize_document(1, 500, 400);
+        w.minimize(1);
+        assert_eq!(w.documents.row_count(), 2);
+        assert!(w.documents.row_data(0).unwrap() == graph);
+        assert_eq!(w.documents.row_data(1).unwrap().px, 700);
+        assert_eq!(w.documents.row_data(1).unwrap().w, 500);
+        assert!(w.documents.row_data(1).unwrap().minimized);
+        assert!(Rc::ptr_eq(&headers, &w.menu_headers));
+        w.close(2);
+        assert_eq!(w.documents.row_data(0).unwrap().id, 1);
+        w.move_document(2, 999, 999);
+        assert_eq!(w.documents.row_count(), 1);
+        assert_eq!(w.documents.row_data(0).unwrap().px, 700);
+    }
+    #[test]
+    fn last_close_preserves_baseline_menu_and_new_document_changes_context() {
+        let mut w = Workspace::demo();
+        w.close(1);
+        assert!(w.menu_headers.iter().any(|h| h.title.as_str() == "Gadgets"));
+        w.close(2);
+        assert_eq!(w.documents.row_count(), 0);
+        assert!(w.active().is_none());
+        let expected = headers_for("workbook");
+        assert_eq!(w.menu_headers.row_count(), expected.len());
+        assert!(expected.iter().enumerate().all(|(i,h)| w.menu_headers.row_data(i).as_ref() == Some(h)));
+        w.create(DocumentKind::Notes);
+        assert_eq!(w.documents.row_count(), 1);
+        assert!(!w.menu_headers.iter().any(|h| h.title.as_str() == "Worksheet"));
+    }
     #[test]
     fn projection_tracks_core_and_retains_model_identity() {
         let mut w = Workspace::demo();
