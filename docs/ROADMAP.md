@@ -1,5 +1,13 @@
 # OpenCalc — roadmap
 
+## Native Rust migration — F0 / F1
+
+- F0: stable baseline recorded in [BASELINE_F0.md](BASELINE_F0.md); Windows CI confirmed on baseline; manual reference captures pending.
+- F1: dependency-free `opencalc-core`, typed commands and document identities, MDI geometry and catalogs extracted; Slint remains the temporary adapter. `cargo test -p opencalc-core` tests the core independently. PR CI and manual parity verification are required before declaring acceptance.
+- F2 (next, separate PR): GPUI spike and component/theme system, only after the F1 gate. No GPUI or renderer migration in F0/F1.
+- Later: F3 MDI, F4 docks, F5 menus/toolbars, F6 independent scientific sheets, F7 plots, F8 math, F9 persistence/distribution.
+
+
 ## Phase 1: Classic workspace prototype
 
 - [x] Rust + Slint project scaffold.
@@ -7,7 +15,7 @@
 - [x] MDI document mockups for workbook, graph and notes.
 - [x] Basic document lifecycle and in-memory table data.
 - [x] Windows compile/test workflow.
-- [ ] Validate compilation in Windows CI.
+- [x] Validate compilation in Windows CI (baseline main run #47).
 - [ ] Compare reference screenshots from OriginPro 2026b (1920×1080, 100% scaling).
 - [ ] Accurate docking, resizing and persistence of MDI/window positions.
 - [ ] Distinct workbook models per document, per-sheet data and real graph rendering.

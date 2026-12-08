@@ -13,6 +13,7 @@ Install Rust via https://rustup.rs and the MSVC C++ build tools. Then:
 ```powershell
 cargo check
 cargo test
+cargo test -p opencalc-core  # no GUI framework compiled
 cargo run
 cargo build --release
 ```
@@ -28,6 +29,10 @@ The compiled executable will be `target/release/opencalc.exe`. The GitHub Action
 - **View**: toggle Project Explorer, Object Manager and Results Log.
 - **Format**: placeholder Axis and Plot Details dialogs.
 - Features lacking implementation are disabled.
+
+## Architecture
+
+`crates/core` contains pure Rust document identities, workspace/MDI operations, typed commands, demo data and visual catalogs. The root package is the temporary Slint adapter; no GPUI dependency is introduced yet. See [F0 baseline and parity matrix](docs/BASELINE_F0.md).
 
 ## Roadmap
 
