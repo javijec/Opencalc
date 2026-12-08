@@ -97,8 +97,8 @@ fn main() -> Result<(),slint::PlatformError> {
                 "close-active" => {let id=state.borrow().active().map(|d|d.id);if let Some(id)=id {state.borrow_mut().close(id);}},
                 "maximize-app" => ui.window().set_maximized(!ui.window().is_maximized()),
                 "maximize-doc" => {let id=state.borrow().active().map(|d|d.id);if let Some(id)=id {state.borrow_mut().toggle_maximize(id);}},
-                "tile" => state.borrow_mut().tile(),
-                "cascade" => state.borrow_mut().cascade(),
+                "tile" => state.borrow_mut().tile(ui.get_mdi_width(), ui.get_mdi_height()),
+                "cascade" => state.borrow_mut().cascade(ui.get_mdi_width(), ui.get_mdi_height()),
                 "toggle-explorer" => ui.set_show_explorer(!ui.get_show_explorer()),
                 "toggle-manager" => ui.set_show_manager(!ui.get_show_manager()),
                 "toggle-results" => ui.set_show_results(!ui.get_show_results()),
@@ -141,6 +141,10 @@ fn main() -> Result<(),slint::PlatformError> {
     {
         let state = state.clone();
         ui.on_resize_document(move |id,w,h| { state.borrow_mut().resize_document(id,w,h); });
+    }
+    {
+        let state = state.clone();
+        ui.on_move_document(move |id,x,y| { state.borrow_mut().move_document(id,x,y); });
     }
     ui.run()
 }

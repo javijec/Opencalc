@@ -6,8 +6,6 @@ import { ScrollView } from "std-widgets.slint";
 component WorkspaceDocument inherits Rectangle {
     in property <DocumentInfo> doc;
     in property <[SheetRow]> rows;
-    in-out property <length> offset-x: 0px;
-    in-out property <length> offset-y: 0px;
     in property <length> mdi-width: 960px;
     in property <length> mdi-height: 600px;
     callback activated(int);
@@ -15,10 +13,11 @@ component WorkspaceDocument inherits Rectangle {
     callback minimized(int);
     callback maximized(int);
     callback resized(int, int, int);
+    callback position-changed(int, int, int);
     callback cell-edited(int,int,string);
 
-    x: root.doc.maximized ? 0px : root.doc.px * 1px + root.offset-x;
-    y: root.doc.maximized ? 0px : root.doc.py * 1px + root.offset-y;
+    x: root.doc.maximized ? 0px : root.doc.px * 1px;
+    y: root.doc.maximized ? 0px : root.doc.py * 1px;
     width: root.doc.maximized ? root.mdi-width : root.doc.w * 1px;
     height: root.doc.minimized ? 29px : (root.doc.maximized ? root.mdi-height : root.doc.h * 1px);
     z: root.doc.z;
@@ -37,8 +36,6 @@ component WorkspaceDocument inherits Rectangle {
             font-size: 12px; color: #19344c;
         }
         drag := TouchArea {
-            property <length> initial-x: 0px;
-            property <length> initial-y: 0px;
             mouse-cursor: self.pressed ? MouseCursor.grabbing : MouseCursor.grab;
             width: parent.width - 83px;
             height: parent.height;
@@ -46,15 +43,16 @@ component WorkspaceDocument inherits Rectangle {
             double-clicked => { root.maximized(root.doc.id); }
             pointer-event(event) => {
                 if event.button == PointerEventButton.left && event.kind == PointerEventKind.down {
-                    self.initial-x = root.offset-x;
-                    self.initial-y = root.offset-y;
                     root.activated(root.doc.id);
                 }
             }
             moved => {
-                if !root.doc.maximized {
-                    root.offset-x = self.initial-x + self.mouse-x - self.pressed-x;
-                    root.offset-y = self.initial-y + self.mouse-y - self.pressed-y;
+                if self.pressed && !root.doc.maximized {
+                    // TouchArea coordinates are local to the moving document.
+                    // Add the delta to the current model position, not a second offset.
+                    root.position-changed(root.doc.id,
+                        root.doc.px + (self.mouse-x - self.pressed-x) / 1px,
+                        root.doc.py + (self.mouse-y - self.pressed-y) / 1px);
                 }
             }
         }
@@ -311,6 +309,9 @@ export component OpenCalcWindow inherits Window {
     callback minimize-document(int);
     callback maximize-document(int);
     callback resize-document(int,int,int);
+    callback move-document(int,int,int);
+    out property <int> mdi-width: mdi.width / 1px;
+    out property <int> mdi-height: mdi.height / 1px;
     callback cell-edited(int,int,string);
 
     if root.active-menu >= 0: TouchArea {
@@ -391,7 +392,7 @@ export component OpenCalcWindow inherits Window {
                 }
             }
         }
-        Rectangle {
+        mdi := Rectangle {
             x: root.show-explorer ? root.explorer-width : 32px;
             y: 0px;
             width: parent.width - (root.show-explorer ? root.explorer-width : 32px)
@@ -408,6 +409,7 @@ export component OpenCalcWindow inherits Window {
                 minimized(id) => {root.minimize-document(id);}
                 maximized(id) => {root.maximize-document(id);}
                 resized(id,w,h) => {root.resize-document(id,w,h);}
+                position-changed(id,x,y) => {root.move-document(id,x,y);}
                 cell-edited(r,c,value) => {root.cell-edited(r,c,value);}
             }
         }
