@@ -1,0 +1,249 @@
+import { ToolbarItem } from "types.slint";
+import { ScrollView } from "std-widgets.slint";
+
+component ToolbarGlyph inherits Rectangle {
+    in property <int> kind: 0;
+    in property <brush> tint: #24689f;
+    background: #00000000;
+    if root.kind >= 0 && root.kind < 8: Image {
+        x: 0px; y: 0px;
+        width: parent.width; height: parent.height;
+        image-fit: contain;
+        colorize: root.tint;
+        source: root.kind == 0 ? @image-url("../assets/icons/file-spreadsheet.svg") :
+            root.kind == 1 ? @image-url("../assets/icons/file-text.svg") :
+            root.kind == 2 ? @image-url("../assets/icons/chart-no-axes-combined.svg") :
+            root.kind == 3 ? @image-url("../assets/icons/folder-open.svg") :
+            root.kind == 4 ? @image-url("../assets/icons/save.svg") :
+            root.kind == 5 ? @image-url("../assets/icons/scissors.svg") :
+            root.kind == 6 ? @image-url("../assets/icons/copy.svg") :
+            root.kind == 7 ? @image-url("../assets/icons/undo-2.svg") :
+            @image-url("../assets/icons/file-spreadsheet.svg");
+    }
+    if root.kind >= 8 && root.kind < 16: Image {
+        x: 0px; y: 0px;
+        width: parent.width; height: parent.height;
+        image-fit: contain;
+        colorize: root.tint;
+        source: root.kind == 8 ? @image-url("../assets/icons/redo-2.svg") :
+            root.kind == 9 ? @image-url("../assets/icons/folder-tree.svg") :
+            root.kind == 10 ? @image-url("../assets/icons/list-tree.svg") :
+            root.kind == 11 ? @image-url("../assets/icons/scroll-text.svg") :
+            root.kind == 12 ? @image-url("../assets/icons/chart-line.svg") :
+            root.kind == 13 ? @image-url("../assets/icons/chart-scatter.svg") :
+            root.kind == 14 ? @image-url("../assets/icons/chart-column.svg") :
+            root.kind == 15 ? @image-url("../assets/icons/chart-pie.svg") :
+            @image-url("../assets/icons/redo-2.svg");
+    }
+    if root.kind >= 16 && root.kind < 24: Image {
+        x: 0px; y: 0px;
+        width: parent.width; height: parent.height;
+        image-fit: contain;
+        colorize: root.tint;
+        source: root.kind == 16 ? @image-url("../assets/icons/chart-area.svg") :
+            root.kind == 17 ? @image-url("../assets/icons/file-plus.svg") :
+            root.kind == 18 ? @image-url("../assets/icons/printer.svg") :
+            root.kind == 19 ? @image-url("../assets/icons/search.svg") :
+            root.kind == 20 ? @image-url("../assets/icons/zoom-in.svg") :
+            root.kind == 21 ? @image-url("../assets/icons/zoom-out.svg") :
+            root.kind == 22 ? @image-url("../assets/icons/mouse-pointer-2.svg") :
+            root.kind == 23 ? @image-url("../assets/icons/crosshair.svg") :
+            @image-url("../assets/icons/chart-area.svg");
+    }
+    if root.kind >= 24 && root.kind < 32: Image {
+        x: 0px; y: 0px;
+        width: parent.width; height: parent.height;
+        image-fit: contain;
+        colorize: root.tint;
+        source: root.kind == 24 ? @image-url("../assets/icons/hand.svg") :
+            root.kind == 25 ? @image-url("../assets/icons/move.svg") :
+            root.kind == 26 ? @image-url("../assets/icons/type.svg") :
+            root.kind == 27 ? @image-url("../assets/icons/table.svg") :
+            root.kind == 28 ? @image-url("../assets/icons/grid-3x3.svg") :
+            root.kind == 29 ? @image-url("../assets/icons/columns-3.svg") :
+            root.kind == 30 ? @image-url("../assets/icons/rows-3.svg") :
+            root.kind == 31 ? @image-url("../assets/icons/bold.svg") :
+            @image-url("../assets/icons/hand.svg");
+    }
+    if root.kind >= 32 && root.kind < 40: Image {
+        x: 0px; y: 0px;
+        width: parent.width; height: parent.height;
+        image-fit: contain;
+        colorize: root.tint;
+        source: root.kind == 32 ? @image-url("../assets/icons/italic.svg") :
+            root.kind == 33 ? @image-url("../assets/icons/underline.svg") :
+            root.kind == 34 ? @image-url("../assets/icons/superscript.svg") :
+            root.kind == 35 ? @image-url("../assets/icons/subscript.svg") :
+            root.kind == 36 ? @image-url("../assets/icons/sigma.svg") :
+            root.kind == 37 ? @image-url("../assets/icons/sun.svg") :
+            root.kind == 38 ? @image-url("../assets/icons/moon.svg") :
+            root.kind == 39 ? @image-url("../assets/icons/pencil.svg") :
+            @image-url("../assets/icons/italic.svg");
+    }
+    if root.kind >= 40 && root.kind < 48: Image {
+        x: 0px; y: 0px;
+        width: parent.width; height: parent.height;
+        image-fit: contain;
+        colorize: root.tint;
+        source: root.kind == 40 ? @image-url("../assets/icons/paintbrush.svg") :
+            root.kind == 41 ? @image-url("../assets/icons/save-all.svg") :
+            root.kind == 42 ? @image-url("../assets/icons/refresh-cw.svg") :
+            root.kind == 43 ? @image-url("../assets/icons/clipboard.svg") :
+            root.kind == 44 ? @image-url("../assets/icons/maximize.svg") :
+            root.kind == 45 ? @image-url("../assets/icons/square.svg") :
+            root.kind == 46 ? @image-url("../assets/icons/link.svg") :
+            root.kind == 47 ? @image-url("../assets/icons/layout-grid.svg") :
+            @image-url("../assets/icons/paintbrush.svg");
+    }
+    if root.kind >= 48 && root.kind < 56: Image {
+        x: 0px; y: 0px;
+        width: parent.width; height: parent.height;
+        image-fit: contain;
+        colorize: root.tint;
+        source: root.kind == 48 ? @image-url("../assets/icons/panels-top-left.svg") :
+            root.kind == 49 ? @image-url("../assets/icons/settings.svg") :
+            root.kind == 50 ? @image-url("../assets/icons/file-code.svg") :
+            root.kind == 51 ? @image-url("../assets/icons/arrow-left.svg") :
+            root.kind == 52 ? @image-url("../assets/icons/arrow-right.svg") :
+            root.kind == 53 ? @image-url("../assets/icons/arrow-up.svg") :
+            root.kind == 54 ? @image-url("../assets/icons/arrow-down.svg") :
+            root.kind == 55 ? @image-url("../assets/icons/pin.svg") :
+            @image-url("../assets/icons/panels-top-left.svg");
+    }
+}
+
+// All actions without a Rust implementation are grey and deliberately inert.
+// Layout positions come from one shared Rust catalog for horizontal and vertical bars.
+component ToolbarCell inherits Rectangle {
+    in property <ToolbarItem> tool;
+    in property <bool> vertical: false;
+    callback command(string);
+
+    background: root.tool.kind == "icon" && root.tool.enabled && hit.has-hover ? #d6eaf9 : #f5f6f8;
+    border-color: root.tool.kind == "icon" && root.tool.enabled && hit.has-hover ? #8cb8d9 : #00000000;
+    border-width: root.tool.kind == "icon" && root.tool.enabled && hit.has-hover ? 1px : 0px;
+    clip: true;
+
+    if root.tool.kind == "separator": Rectangle {
+        x: root.vertical ? 4px : 4px;
+        y: root.vertical ? 4px : 3px;
+        width: root.vertical ? parent.width - 8px : 1px;
+        height: root.vertical ? 1px : parent.height - 6px;
+        background: #abb7c3;
+    }
+    if root.tool.kind == "field": Rectangle {
+        x: 1px; y: 3px;
+        width: parent.width - 2px; height: parent.height - 6px;
+        background: #ffffff;
+        border-width: 1px;
+        border-color: #c8cdd2;
+        Text {
+            x: 4px; y: 4px;
+            width: parent.width - 15px;
+            text: root.tool.label;
+            font-size: 10px;
+            color: #626973;
+            overflow: elide;
+        }
+        Text { x: parent.width - 10px; y: 4px; text: "▾"; font-size: 9px; color: #7b8791; }
+    }
+    if root.tool.kind == "icon": ToolbarGlyph {
+        x: (parent.width - 18px)/2;
+        y: (parent.height - 18px)/2;
+        width: 18px; height: 18px;
+        kind: root.tool.icon-kind;
+        tint: root.tool.enabled ? #24689f : #8996a4;
+    }
+    hit := TouchArea {
+        enabled: root.tool.enabled;
+        mouse-cursor: MouseCursor.pointer;
+        clicked => {
+            if root.tool.command != "" {root.command(root.tool.command);}
+        }
+    }
+}
+
+export component ToolbarStrip inherits Rectangle {
+    in property <[ToolbarItem]> tools;
+    in property <int> content-length: 500;
+    in property <bool> vertical: false;
+    callback command(string);
+
+    clip: true;
+    background: #f5f6f8;
+    border-color: #cad0d6;
+    border-width: 1px;
+
+    ScrollView {
+        x: 0px; y: 0px;
+        width: parent.width; height: parent.height;
+        viewport-width: root.vertical ? parent.width : max(parent.width, root.content-length * 1px);
+        viewport-height: root.vertical ? max(parent.height, root.content-length * 1px) : parent.height;
+
+        for tool in root.tools: ToolbarCell {
+            x: root.vertical ? 0px : tool.offset * 1px;
+            y: root.vertical ? tool.offset * 1px : 0px;
+            width: root.vertical ? 30px : tool.extent * 1px;
+            height: root.vertical ? tool.extent * 1px : 25px;
+            tool: tool;
+            vertical: root.vertical;
+            command(value) => {root.command(value);}
+        }
+    }
+}
+
+export component AppsDock inherits Rectangle {
+    background: #ffffff;
+    ScrollView {
+        width: parent.width; height: parent.height;
+        viewport-width: parent.width;
+        viewport-height: 610px;
+
+        for app[index] in [
+            "Add Apps", "Predictive Modeling", "Graph Publisher",
+            "Graph Maker", "Send Graphs to Word", "Send Graphs to PowerPoint",
+            "Graph Annotator"
+        ]: Rectangle {
+            x: 3px; y: index * 85px + 5px;
+            width: parent.width - 6px; height: 82px;
+            background: #ffffff;
+            ToolbarGlyph {
+                x: (parent.width - 35px)/2; y: 5px;
+                width: 35px; height: 35px;
+                kind: index == 0 ? 17 : index == 1 ? 49 : index == 2 ? 12 :
+                    index == 3 ? 14 : index == 4 ? 1 : index == 5 ? 18 : 39;
+                tint: #8996a4;
+            }
+            Text {
+                x: 7px; y: 43px; width: parent.width - 14px;
+                height: 34px;
+                text: app;
+                font-size: 11px;
+                wrap: word-wrap;
+                horizontal-alignment: center;
+                color: #919ba7;
+            }
+        }
+    }
+}
+
+export component OriginStatusBar inherits Rectangle {
+    in property <string> message;
+    in property <string> document;
+    background: #f4f5f7;
+    border-color: #c8d0d6;
+    border-width: 1px;
+    Text {
+        x: 6px; y: 5px; width: max(140px, parent.width - 650px);
+        text: root.message;
+        font-size: 11px; color: #4f606e; overflow: elide;
+    }
+    Text {
+        x: parent.width - 634px; y: 5px; width: 625px;
+        text: "Average=0   Sum=0   Count=0   |   AU: OFF   |   (2×32) 0   12KB   |   [" + root.document + "]Sheet1!   Radian";
+        font-size: 10px;
+        color: #4b5865;
+        horizontal-alignment: right;
+        overflow: elide;
+    }
+}

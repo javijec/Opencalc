@@ -1,0 +1,29 @@
+name: Windows Rust / Slint
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: opencalc-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Compile
+        run: cargo check
+      - name: Tests
+        run: cargo test
+      - name: Release
+        run: cargo build --release
+      - name: Executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenCalc-Windows
+          path: target/release/opencalc.exe

@@ -1,0 +1,56 @@
+export struct ToolbarItem {
+    label: string,
+    command: string,
+    icon-kind: int,
+    offset: int,
+    extent: int,
+    kind: string,
+    enabled: bool,
+}
+
+export struct DocumentInfo {
+    id: int,
+    name: string,
+    kind: string,
+    px: int,
+    py: int,
+    w: int,
+    h: int,
+    z: int,
+    active: bool,
+    minimized: bool,
+    maximized: bool,
+}
+
+export struct SheetRow {
+    index: int,
+    x: string,
+    y: string,
+    z: string,
+}
+
+// Geometry and visual preview category for the Origin-style plot gallery.
+export struct PlotTile {
+    title: string,
+    col: int,
+    row: int,
+    icon-kind: int,
+}
+
+export struct MenuHeader {
+    id: int,
+    title: string,
+    offset: int,
+    width: int,
+}
+export struct MenuAction {
+    title: string,
+    command: string,
+    enabled: bool,
+    checked: bool,
+    entry-kind: string,
+    shortcut: string,
+    submenu: string,
+    top: int,
+    height: int,
+}
