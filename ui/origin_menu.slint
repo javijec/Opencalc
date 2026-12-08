@@ -51,7 +51,7 @@ export component OriginMenuBar inherits Rectangle {
 
     // The longest header set ends at 1154px. At the supported 960px
     // minimum, reclaim 6px of padding on each side of every caption
-    // and the unused 21px left margin (937px total for workbook).
+    // and the unused 21px left margin (941px total for workbook).
     property <bool> compact: root.width < 1154px;
     for header[index] in root.headers: OriginMenuCaption {
         x: header.offset * 1px - (root.compact ? 21px + index * 12px : 0px);
